@@ -1,0 +1,43 @@
+package com.rcj.dynamiclyrics.lyrics
+
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+class ParsersTest {
+    @Test fun netEase() {
+        val search = """{"result":{"songs":[{"id":186016,"name":"晴天","artists":[{"name":"周杰伦"}],"duration":269000}]},"code":200}"""
+        val c = NetEase.parseSearch(search)
+        assertEquals("186016", c[0].id)
+        assertEquals("周杰伦", c[0].artist)
+        assertEquals(269000L, c[0].durationMs)
+        val lyric = """{"lrc":{"lyric":"[00:29.35]故事的小黄花\n[00:33.00]从出生那年就飘着\n"},"tlyric":{"lyric":""},"code":200}"""
+        val l = NetEase.parseLyric(lyric)!!
+        assertEquals(2, l.lines.size)
+    }
+
+    @Test fun qq() {
+        val search = """callback({"data":{"song":{"list":[{"songmid":"0039MnYb0qxYhV","songname":"晴天","singer":[{"name":"周杰伦"}],"interval":269}]}}})"""
+        val c = QQMusic.parseSearch(search)
+        assertEquals("0039MnYb0qxYhV", c[0].id)
+        assertEquals(269000L, c[0].durationMs)
+        val lyric = """MusicJsonCallback({"retcode":0,"lyric":"[00&#58;29&#46;35]Hello&#10;[00&#58;33&#46;00]World","trans":"[00&#58;29&#46;35]你好&#10;[00&#58;33&#46;00]世界"})"""
+        val l = QQMusic.parseLyric(lyric)!!
+        assertEquals("Hello", l.lines[0].text)
+        assertEquals("你好", l.lines[0].translation)
+    }
+
+    @Test fun lrclib() {
+        val body = """[{"id":1,"trackName":"Shape of You","artistName":"Ed Sheeran","duration":233.7,"syncedLyrics":"[00:09.00]The club isn't the best place","plainLyrics":"The club"}]"""
+        val c = LrcLib.parseSearch(body)
+        assertEquals(233700L, c[0].durationMs)
+        val l = LrcLib.fetch(c[0])
+        assertNotNull(l)
+        assertTrue(l!!.synced)
+    }
+
+    @Test fun google() {
+        assertEquals("你好\n世界", GoogleTranslate.parse("""[[["你好\n","Hello\n",null,null,10],["世界","World",null,null,10]],null,"en"]"""))
+    }
+}
