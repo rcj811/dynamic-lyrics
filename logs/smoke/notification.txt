@@ -1,0 +1,59 @@
+    NotificationRecord(0x064f8ae5: pkg=com.rcj.dynamiclyrics user=UserHandle{0} id=1001 tag=null importance=2 key=0|com.rcj.dynamiclyrics|1001|null|10192: Notification(channel=playing shortcut=null contentView=null vibrate=null sound=null defaults=0x0 flags=0x68 color=0x00000000 category=transport groupKey=media3_group_key actions=2 vis=PUBLIC))
+      uid=10192 userId=0
+      opPkg=com.rcj.dynamiclyrics
+      icon=Icon(typ=RESOURCE pkg=com.rcj.dynamiclyrics id=0x7f04000b)
+      flags=0x68
+      originalFlags=0x48
+      pri=0
+      key=0|com.rcj.dynamiclyrics|1001|null|10192
+      seen=false
+      groupKey=0|com.rcj.dynamiclyrics|g:media3_group_key
+      notification=
+            fullscreenIntent=null
+            contentIntent=PendingIntent{e4e19ba: PendingIntentRecord{50da469 com.rcj.dynamiclyrics startActivity (allowlist: 71658b:+30s0ms/0/NOTIFICATION_SERVICE/NotificationManagerService)}}
+            deleteIntent=PendingIntent{2f3d06b: PendingIntentRecord{11d2eee com.rcj.dynamiclyrics startService (allowlist: 71658b:+30s0ms/0/NOTIFICATION_SERVICE/NotificationManagerService)}}
+            number=0
+            groupAlertBehavior=0
+            when=1796557512553
+            tickerText=null
+            vis=1
+            contentView=null
+            bigContentView=null
+            headsUpContentView=null
+            color=0x00000000
+            timeout=unknown
+            actions={
+                [0] "Seek to previous item" -> PendingIntent{91287c8: PendingIntentRecord{7cdaf8f com.rcj.dynamiclyrics startService (allowlist: 71658b:+30s0ms/0/NOTIFICATION_SERVICE/NotificationManagerService)}}
+                [1] "Pause" -> PendingIntent{ef2f061: PendingIntentRecord{5ab821c com.rcj.dynamiclyrics startService (allowlist: 71658b:+30s0ms/0/NOTIFICATION_SERVICE/NotificationManagerService)}}
+              }
+            extras={
+--
+    NotificationRecord(0x00ac5874: pkg=com.rcj.dynamiclyrics user=UserHandle{0} id=7 tag=null importance=2 key=0|com.rcj.dynamiclyrics|7|null|10192: Notification(channel=lyrics shortcut=null contentView=null vibrate=null sound=null defaults=0x0 flags=0xa color=0x00000000 category=status actions=3 vis=PUBLIC))
+      uid=10192 userId=0
+      opPkg=com.rcj.dynamiclyrics
+      icon=Icon(typ=RESOURCE pkg=com.rcj.dynamiclyrics id=0x7f04000b)
+      flags=0xa
+      originalFlags=0xa
+      pri=0
+      key=0|com.rcj.dynamiclyrics|7|null|10192
+      seen=false
+      groupKey=0|com.rcj.dynamiclyrics|7|null|10192
+      notification=
+            fullscreenIntent=null
+            contentIntent=PendingIntent{a0d319d: PendingIntentRecord{144e83e com.rcj.dynamiclyrics startActivity (allowlist: 71658b:+30s0ms/0/NOTIFICATION_SERVICE/NotificationManagerService)}}
+            deleteIntent=null
+            number=0
+            groupAlertBehavior=0
+            when=1796557553914
+            tickerText=null
+            vis=1
+            contentView=null
+            bigContentView=null
+            headsUpContentView=null
+            color=0x00000000
+            timeout=unknown
+            actions={
+                [0] "上一首" -> PendingIntent{92a2612: PendingIntentRecord{e9e0943 com.rcj.dynamiclyrics broadcastIntent (allowlist: 71658b:+30s0ms/0/NOTIFICATION_SERVICE/NotificationManagerService)}}
+                [1] "暫停" -> PendingIntent{277e1e3: PendingIntentRecord{cee8bc0 com.rcj.dynamiclyrics broadcastIntent (allowlist: 71658b:+30s0ms/0/NOTIFICATION_SERVICE/NotificationManagerService)}}
+                [2] "下一首" -> PendingIntent{c7087e0: PendingIntentRecord{6a630f9 com.rcj.dynamiclyrics broadcastIntent (allowlist: 71658b:+30s0ms/0/NOTIFICATION_SERVICE/NotificationManagerService)}}
+              }

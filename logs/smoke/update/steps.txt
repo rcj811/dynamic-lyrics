@@ -1,0 +1,8 @@
+### A 模擬「點 APK 檔安裝」的舊版 → 第一次線上更新（系統會要求按一次更新）
+安裝舊版：versionCode=1 installerPackageName=com.google.android.packageinstaller
+A 成功：已更新到 10 installerPackageName=com.rcj.dynamiclyrics
+### B 再更新一次（記錄是否還要按確認）
+降回舊版：versionCode=1 installerPackageName=com.rcj.dynamiclyrics
+按下系統的更新按鈕
+B 成功：更新到 10（這次有跳確認，已按）
+                android.title=String (雲朵詞已更新到 v1.0.10)

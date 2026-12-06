@@ -1,0 +1,9 @@
+  Window #4 Window{e188541 u0 com.rcj.dynamiclyrics}:
+    mOwnerUid=10192 showForAllUsers=false package=com.rcj.dynamiclyrics appop=SYSTEM_ALERT_WINDOW
+  Window #9 Window{bf89a9c u0 com.rcj.dynamiclyrics/com.rcj.dynamiclyrics.MainActivity}:
+    mOwnerUid=10192 showForAllUsers=false package=com.rcj.dynamiclyrics appop=NONE
+    mBaseLayer=21000 mSubLayer=0    mToken=ActivityRecord{49e4a37 u0 com.rcj.dynamiclyrics/.MainActivity t8}
+    mActivityRecord=ActivityRecord{49e4a37 u0 com.rcj.dynamiclyrics/.MainActivity t8}
+    WindowStateAnimator{e372603 com.rcj.dynamiclyrics/com.rcj.dynamiclyrics.MainActivity}:
+     topApp=ActivityRecord{49e4a37 u0 com.rcj.dynamiclyrics/.MainActivity t8}
+     snapshot=TaskSnapshot{ mId=1796557549612 mCaptureTime=90998122795 mTopActivityComponent=com.rcj.dynamiclyrics/.MainActivity mSnapshot=android.hardware.HardwareBuffer@3633bfe (256x512) mColorSpace=sRGB IEC61966-2.1 (id=0, model=RGB) mOrientation=1 mRotation=0 mTaskSize=Point(320, 640) mContentInsets=[0,24][0,0] mLetterboxInsets=[0,0][0,0] mIsLowResolution=false mIsRealSnapshot=true mWindowingMode=1 mAppearance=24 mIsTranslucent=false mHasImeSurface=false

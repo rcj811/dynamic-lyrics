@@ -1,0 +1,9 @@
+12-06 11:46:55.563  6585  6585 I DL-Update: 發現新版 v1.0.10
+12-06 11:46:55.566  6585  6585 I DL-Update: 新版下載完成 v1.0.10
+12-06 11:47:03.041  6585  6622 I DL-Update: 已送出安裝 v1.0.10
+12-06 11:47:03.135   525  1177 I ActivityTaskManager: START u0 {act=android.content.pm.action.CONFIRM_INSTALL flg=0x2000001 pkg=com.google.android.packageinstaller cmp=com.google.android.packageinstaller/com.android.packageinstaller.PackageInstallerActivity (has extras)} with LAUNCH_MULTIPLE from uid 10094 (BAL_ALLOW_VISIBLE_WINDOW) result code=0
+12-06 11:47:03.172   525  1084 D CoreBackPreview: Window{496389c u0 com.google.android.packageinstaller/com.android.packageinstaller.PackageInstallerActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@e3f267a, mPriority=0, mIsAnimationCallback=false}
+12-06 11:47:03.643   525   542 I ActivityTaskManager: Displayed com.google.android.packageinstaller/com.android.packageinstaller.PackageInstallerActivity for user 0: +517ms
+12-06 11:47:06.376   525  1677 D CoreBackPreview: Window{496389c u0 com.google.android.packageinstaller/com.android.packageinstaller.PackageInstallerActivity}: Setting back callback null
+12-06 11:47:06.377   525  1677 W InputManager-JNI: Input channel object '496389c com.google.android.packageinstaller/com.android.packageinstaller.PackageInstallerActivity (client)' was disposed without first being removed with the input manager!
+12-06 11:47:07.278   525   577 D PackageInstallerSession: Marking session 660831534 as applied

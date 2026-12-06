@@ -1,0 +1,72 @@
+12-06 11:45:12.168  3360  3509 I DL      : 搜尋歌詞：「Never Gonna Give You Up」/「Rick Astley」 長度 213s
+12-06 11:45:12.979  3360  4554 I DL      : QQ音樂 搜尋失敗：HTTP 500
+12-06 11:45:13.319  3360  3509 I DL      :   候選 1.07 [LRCLIB] Never Gonna Give You Up - Rick Astley (214s)
+12-06 11:45:13.319  3360  3509 I DL      :   候選 1.07 [LRCLIB] Never Gonna Give You Up - Rick Astley (214s)
+12-06 11:45:13.319  3360  3509 I DL      :   候選 1.07 [LRCLIB] Never Gonna Give You Up - Rick Astley (214s)
+12-06 11:45:13.319  3360  3509 I DL      :   候選 1.07 [LRCLIB] Never Gonna Give You Up - Rick Astley (214s)
+12-06 11:45:13.319  3360  3509 I DL      :   候選 1.07 [LRCLIB] Never Gonna Give You Up - Rick Astley (214s)
+12-06 11:45:13.319  3360  3509 I DL      :   候選 1.07 [LRCLIB] Never Gonna Give You Up - Rick Astley (214s)
+12-06 11:45:13.554  3360  3509 I DL      :   品質 6.21 [LRCLIB] Never Gonna Give You Up 同步=true 翻譯=false 文字=英文/其他
+12-06 11:45:13.582  3360  3509 I DL      :   品質 6.21 [LRCLIB] Never Gonna Give You Up 同步=true 翻譯=false 文字=英文/其他
+12-06 11:45:13.640  3360  3509 I DL      :   品質 6.21 [LRCLIB] Never Gonna Give You Up 同步=true 翻譯=false 文字=英文/其他
+12-06 11:45:13.665  3360  3509 I DL      :   品質 6.21 [LRCLIB] Never Gonna Give You Up 同步=true 翻譯=false 文字=英文/其他
+12-06 11:45:13.691  3360  3509 I DL      :   品質 6.21 [LRCLIB] Never Gonna Give You Up 同步=true 翻譯=false 文字=英文/其他
+12-06 11:45:13.707  3360  3509 I DL      :   品質 6.21 [LRCLIB] Never Gonna Give You Up 同步=true 翻譯=false 文字=英文/其他
+12-06 11:45:13.714  3360  3509 I DL      :   品質 6.21 [LRCLIB] Never Gonna Give You Up 同步=true 翻譯=false 文字=英文/其他
+12-06 11:45:13.727  3360  3509 I DL      :   品質 6.21 [LRCLIB] Never Gonna Give You Up 同步=true 翻譯=false 文字=英文/其他
+12-06 11:45:13.969  3360  3509 I DL      :   使用 Google 翻譯
+12-06 11:45:13.976  3360  3360 I DL      : 歌詞來源 LRCLIB，58 行，同步=true，翻譯=Google 翻譯
+12-06 11:46:07.543  3360  3360 W DL      : 分享網址播放失敗 F_dGEjzRG_Y
+12-06 11:46:07.543  3360  3360 W DL      : org.schabi.newpipe.extractor.exceptions.ContentNotAvailableException: Got error UNPLAYABLE: "This content isn't available."
+12-06 11:46:07.543  3360  3360 W DL      : 	at org.schabi.newpipe.extractor.services.youtube.extractors.YoutubeStreamExtractor.checkPlayabilityStatus(YoutubeStreamExtractor.java:926)
+12-06 11:46:07.543  3360  3360 W DL      : 	at org.schabi.newpipe.extractor.services.youtube.extractors.YoutubeStreamExtractor.fetchVisionOsClient(YoutubeStreamExtractor.java:938)
+12-06 11:46:07.543  3360  3360 W DL      : 	at org.schabi.newpipe.extractor.services.youtube.extractors.YoutubeStreamExtractor.onFetchPage(YoutubeStreamExtractor.java:834)
+12-06 11:46:07.543  3360  3360 W DL      : 	at org.schabi.newpipe.extractor.Extractor.fetchPage(Extractor.java:65)
+12-06 11:46:07.543  3360  3360 W DL      : 	at org.schabi.newpipe.extractor.stream.StreamInfo.getInfo(StreamInfo.java:95)
+12-06 11:46:07.543  3360  3360 W DL      : 	at org.schabi.newpipe.extractor.stream.StreamInfo.getInfo(StreamInfo.java:89)
+12-06 11:46:07.543  3360  3360 W DL      : 	at com.rcj.dynamiclyrics.YouTube.info(YouTube.kt:55)
+12-06 11:46:07.543  3360  3360 W DL      : 	at com.rcj.dynamiclyrics.MainActivity$handleIntent$2$r$1.invokeSuspend(MainActivity.kt:146)
+12-06 11:46:07.543  3360  3360 W DL      : 	at kotlin.coroutines.jvm.internal.BaseContinuationImpl.resumeWith(ContinuationImpl.kt:33)
+12-06 11:46:07.543  3360  3360 W DL      : 	at kotlinx.coroutines.DispatchedTask.run(DispatchedTask.kt:104)
+12-06 11:46:07.543  3360  3360 W DL      : 	at kotlinx.coroutines.internal.LimitedDispatcher$Worker.run(LimitedDispatcher.kt:111)
+12-06 11:46:07.543  3360  3360 W DL      : 	at kotlinx.coroutines.scheduling.TaskImpl.run(Tasks.kt:99)
+12-06 11:46:07.543  3360  3360 W DL      : 	at kotlinx.coroutines.scheduling.CoroutineScheduler.runSafely(CoroutineScheduler.kt:584)
+12-06 11:46:07.543  3360  3360 W DL      : 	at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.executeTask(CoroutineScheduler.kt:811)
+12-06 11:46:07.543  3360  3360 W DL      : 	at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.runWorker(CoroutineScheduler.kt:715)
+12-06 11:46:07.543  3360  3360 W DL      : 	at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.run(CoroutineScheduler.kt:702)
+12-06 11:45:12.168  3360  3509 I DL      : 搜尋歌詞：「Never Gonna Give You Up」/「Rick Astley」 長度 213s
+12-06 11:45:12.979  3360  4554 I DL      : QQ音樂 搜尋失敗：HTTP 500
+12-06 11:45:13.319  3360  3509 I DL      :   候選 1.07 [LRCLIB] Never Gonna Give You Up - Rick Astley (214s)
+12-06 11:45:13.319  3360  3509 I DL      :   候選 1.07 [LRCLIB] Never Gonna Give You Up - Rick Astley (214s)
+12-06 11:45:13.319  3360  3509 I DL      :   候選 1.07 [LRCLIB] Never Gonna Give You Up - Rick Astley (214s)
+12-06 11:45:13.319  3360  3509 I DL      :   候選 1.07 [LRCLIB] Never Gonna Give You Up - Rick Astley (214s)
+12-06 11:45:13.319  3360  3509 I DL      :   候選 1.07 [LRCLIB] Never Gonna Give You Up - Rick Astley (214s)
+12-06 11:45:13.319  3360  3509 I DL      :   候選 1.07 [LRCLIB] Never Gonna Give You Up - Rick Astley (214s)
+12-06 11:45:13.554  3360  3509 I DL      :   品質 6.21 [LRCLIB] Never Gonna Give You Up 同步=true 翻譯=false 文字=英文/其他
+12-06 11:45:13.582  3360  3509 I DL      :   品質 6.21 [LRCLIB] Never Gonna Give You Up 同步=true 翻譯=false 文字=英文/其他
+12-06 11:45:13.640  3360  3509 I DL      :   品質 6.21 [LRCLIB] Never Gonna Give You Up 同步=true 翻譯=false 文字=英文/其他
+12-06 11:45:13.665  3360  3509 I DL      :   品質 6.21 [LRCLIB] Never Gonna Give You Up 同步=true 翻譯=false 文字=英文/其他
+12-06 11:45:13.691  3360  3509 I DL      :   品質 6.21 [LRCLIB] Never Gonna Give You Up 同步=true 翻譯=false 文字=英文/其他
+12-06 11:45:13.707  3360  3509 I DL      :   品質 6.21 [LRCLIB] Never Gonna Give You Up 同步=true 翻譯=false 文字=英文/其他
+12-06 11:45:13.714  3360  3509 I DL      :   品質 6.21 [LRCLIB] Never Gonna Give You Up 同步=true 翻譯=false 文字=英文/其他
+12-06 11:45:13.727  3360  3509 I DL      :   品質 6.21 [LRCLIB] Never Gonna Give You Up 同步=true 翻譯=false 文字=英文/其他
+12-06 11:45:13.969  3360  3509 I DL      :   使用 Google 翻譯
+12-06 11:45:13.976  3360  3360 I DL      : 歌詞來源 LRCLIB，58 行，同步=true，翻譯=Google 翻譯
+12-06 11:46:07.543  3360  3360 W DL      : 分享網址播放失敗 F_dGEjzRG_Y
+12-06 11:46:07.543  3360  3360 W DL      : org.schabi.newpipe.extractor.exceptions.ContentNotAvailableException: Got error UNPLAYABLE: "This content isn't available."
+12-06 11:46:07.543  3360  3360 W DL      : 	at org.schabi.newpipe.extractor.services.youtube.extractors.YoutubeStreamExtractor.checkPlayabilityStatus(YoutubeStreamExtractor.java:926)
+12-06 11:46:07.543  3360  3360 W DL      : 	at org.schabi.newpipe.extractor.services.youtube.extractors.YoutubeStreamExtractor.fetchVisionOsClient(YoutubeStreamExtractor.java:938)
+12-06 11:46:07.543  3360  3360 W DL      : 	at org.schabi.newpipe.extractor.services.youtube.extractors.YoutubeStreamExtractor.onFetchPage(YoutubeStreamExtractor.java:834)
+12-06 11:46:07.543  3360  3360 W DL      : 	at org.schabi.newpipe.extractor.Extractor.fetchPage(Extractor.java:65)
+12-06 11:46:07.543  3360  3360 W DL      : 	at org.schabi.newpipe.extractor.stream.StreamInfo.getInfo(StreamInfo.java:95)
+12-06 11:46:07.543  3360  3360 W DL      : 	at org.schabi.newpipe.extractor.stream.StreamInfo.getInfo(StreamInfo.java:89)
+12-06 11:46:07.543  3360  3360 W DL      : 	at com.rcj.dynamiclyrics.YouTube.info(YouTube.kt:55)
+12-06 11:46:07.543  3360  3360 W DL      : 	at com.rcj.dynamiclyrics.MainActivity$handleIntent$2$r$1.invokeSuspend(MainActivity.kt:146)
+12-06 11:46:07.543  3360  3360 W DL      : 	at kotlin.coroutines.jvm.internal.BaseContinuationImpl.resumeWith(ContinuationImpl.kt:33)
+12-06 11:46:07.543  3360  3360 W DL      : 	at kotlinx.coroutines.DispatchedTask.run(DispatchedTask.kt:104)
+12-06 11:46:07.543  3360  3360 W DL      : 	at kotlinx.coroutines.internal.LimitedDispatcher$Worker.run(LimitedDispatcher.kt:111)
+12-06 11:46:07.543  3360  3360 W DL      : 	at kotlinx.coroutines.scheduling.TaskImpl.run(Tasks.kt:99)
+12-06 11:46:07.543  3360  3360 W DL      : 	at kotlinx.coroutines.scheduling.CoroutineScheduler.runSafely(CoroutineScheduler.kt:584)
+12-06 11:46:07.543  3360  3360 W DL      : 	at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.executeTask(CoroutineScheduler.kt:811)
+12-06 11:46:07.543  3360  3360 W DL      : 	at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.runWorker(CoroutineScheduler.kt:715)
+12-06 11:46:07.543  3360  3360 W DL      : 	at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.run(CoroutineScheduler.kt:702)
