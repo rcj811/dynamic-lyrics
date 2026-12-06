@@ -146,7 +146,7 @@ object Displays {
         PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
     )
 
-    private fun updateNotification(li: LineInfo, s: Settings, active: Boolean) {
+    private fun updateNotification(li: LineInfo, s: AppSettings, active: Boolean) {
         val nm = app.getSystemService(NotificationManager::class.java)
         if (!s.notification || !active || !canNotify()) {
             if (notifShown) { nm.cancel(NOTIF_ID); notifShown = false }

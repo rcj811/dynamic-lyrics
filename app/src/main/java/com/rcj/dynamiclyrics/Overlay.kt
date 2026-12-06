@@ -74,8 +74,8 @@ class LyricsOverlay(private val context: Context) {
         gravity = Gravity.CENTER
         setShadowLayer(3f, 0f, 1f, Color.BLACK)
     }
-    private val playBtn = button(R.drawable.ic_play) { NowPlaying.transport()?.playPause() }
-    private val controls = LinearLayout(context).apply {
+    private val playBtn: ImageButton = button(R.drawable.ic_play) { NowPlaying.transport()?.playPause() }
+    private val controls: LinearLayout = LinearLayout(context).apply {
         orientation = LinearLayout.HORIZONTAL
         gravity = Gravity.CENTER
         visibility = View.GONE
@@ -93,7 +93,7 @@ class LyricsOverlay(private val context: Context) {
             Toast.makeText(context, "已關閉懸浮歌詞，可在 App 設定重新開啟", Toast.LENGTH_SHORT).show()
         })
     }
-    private val root = LinearLayout(context).apply {
+    private val root: LinearLayout = LinearLayout(context).apply {
         orientation = LinearLayout.VERTICAL
         val p = (10 * dp).toInt()
         setPadding(p, (6 * dp).toInt(), p, (6 * dp).toInt())
@@ -114,7 +114,7 @@ class LyricsOverlay(private val context: Context) {
         y = Prefs.overlayY
     }
 
-    private val hideControls = Runnable { controls.visibility = View.GONE }
+    private val hideControls: Runnable = Runnable { controls.visibility = View.GONE }
 
     init {
         val slop = ViewConfiguration.get(context).scaledTouchSlop
@@ -147,7 +147,7 @@ class LyricsOverlay(private val context: Context) {
         }
     }
 
-    private fun button(icon: Int, onClick: () -> Unit) = ImageButton(context).apply {
+    private fun button(icon: Int, onClick: () -> Unit): ImageButton = ImageButton(context).apply {
         setImageResource(icon)
         setColorFilter(Color.WHITE)
         background = null
@@ -156,7 +156,7 @@ class LyricsOverlay(private val context: Context) {
         setOnClickListener { onClick(); root.removeCallbacks(hideControls); root.postDelayed(hideControls, 5000) }
     }
 
-    private fun textButton(text: String, onClick: () -> Unit) = TextView(context).apply {
+    private fun textButton(text: String, onClick: () -> Unit): TextView = TextView(context).apply {
         this.text = text
         setTextColor(Color.WHITE)
         setTextSize(TypedValue.COMPLEX_UNIT_SP, 15f)
@@ -186,7 +186,7 @@ class LyricsOverlay(private val context: Context) {
 
     val isShown get() = attached
 
-    fun apply(s: Settings) {
+    fun apply(s: AppSettings) {
         line.setTextSize(TypedValue.COMPLEX_UNIT_SP, s.overlayFont.toFloat())
         trans.setTextSize(TypedValue.COMPLEX_UNIT_SP, s.overlayFont * 0.72f)
         if (locked != s.overlayLocked) {

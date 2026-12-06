@@ -194,7 +194,7 @@ fun LyricsScreen(lockMode: Boolean, onGoSearch: () -> Unit, onGoSettings: () -> 
 }
 
 @Composable
-private fun LyricsList(s: LyricsState.Found, pos: androidx.compose.runtime.MutableLongState, settings: Settings) {
+private fun LyricsList(s: LyricsState.Found, pos: androidx.compose.runtime.MutableLongState, settings: AppSettings) {
     val lines = s.lyrics.lines
     val listState = rememberLazyListState()
     val index by remember(lines) { derivedStateOf { if (s.lyrics.synced) Lrc.indexAt(lines, pos.longValue) else -1 } }

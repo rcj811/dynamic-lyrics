@@ -5,7 +5,7 @@ import android.content.SharedPreferences
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 
-data class Settings(
+data class AppSettings(
     val overlay: Boolean = true,
     val overlayLocked: Boolean = false,
     val overlayFont: Int = 20,
@@ -18,15 +18,15 @@ data class Settings(
 
 object Prefs {
     private lateinit var sp: SharedPreferences
-    private val _settings = MutableStateFlow(Settings())
-    val settings: StateFlow<Settings> = _settings
+    private val _settings = MutableStateFlow(AppSettings())
+    val settings: StateFlow<AppSettings> = _settings
 
     fun init(context: Context) {
         sp = context.getSharedPreferences("settings", Context.MODE_PRIVATE)
         _settings.value = read()
     }
 
-    private fun read() = Settings(
+    private fun read() = AppSettings(
         overlay = sp.getBoolean("overlay", true),
         overlayLocked = sp.getBoolean("overlayLocked", false),
         overlayFont = sp.getInt("overlayFont", 20),
@@ -37,7 +37,7 @@ object Prefs {
         lyricFont = sp.getInt("lyricFont", 26),
     )
 
-    fun update(f: (Settings) -> Settings) {
+    fun update(f: (AppSettings) -> AppSettings) {
         val n = f(_settings.value)
         _settings.value = n
         sp.edit()

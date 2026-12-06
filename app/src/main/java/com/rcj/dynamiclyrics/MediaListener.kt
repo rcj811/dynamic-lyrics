@@ -87,7 +87,7 @@ class MediaListener : NotificationListenerService() {
         val ps = c.playbackState
         val title = md?.getString(MediaMetadata.METADATA_KEY_TITLE)
             ?: md?.getString(MediaMetadata.METADATA_KEY_DISPLAY_TITLE)
-        if (title.isNullOrBlank()) {
+        if (md == null || title.isNullOrBlank()) {
             NowPlaying.report(c.packageName, null)
             return
         }
