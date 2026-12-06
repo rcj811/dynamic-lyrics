@@ -1,6 +1,6 @@
-# 靈動歌詞（Android）
+# 雲朵詞（Android）
 
-像 iPhone「靈動歌詞」一樣，播歌時自動顯示同步歌詞與中文翻譯。
+播歌時自動顯示同步歌詞與中文翻譯（類似 iPhone 的「靈動歌詞」App）。
 
 ## 功能
 - **自動偵測播放中的歌**：Spotify、YouTube Music、KKBOX… 任何音樂 App（需開啟「通知存取」）

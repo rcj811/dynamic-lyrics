@@ -84,7 +84,7 @@ object Updater {
         val app = context.applicationContext
         val dm = app.getSystemService(DownloadManager::class.java)
         val request = DownloadManager.Request(Uri.parse(release.apkUrl))
-            .setTitle("靈動歌詞 build ${release.build}")
+            .setTitle("雲朵詞 build ${release.build}")
             .setDescription("下載新版中…")
             .setMimeType("application/vnd.android.package-archive")
             .setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED)

@@ -294,7 +294,7 @@ class MainActivity : ComponentActivity(), PlayActions {
                 confirmButton = {
                     TextButton(onClick = { done(); requestNotify(); tab = 2 }) { Text("前往設定") }
                 },
-                title = { Text("歡迎使用靈動歌詞") },
+                title = { Text("歡迎使用雲朵詞") },
                 text = {
                     Column {
                         Text("要讓 Spotify 等 App 播歌時自動顯示歌詞，請在設定頁開啟這幾個權限：")

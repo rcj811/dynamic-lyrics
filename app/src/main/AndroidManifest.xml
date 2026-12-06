@@ -33,7 +33,7 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
             <!-- 從 YouTube App「分享」直接播放並顯示歌詞 -->
-            <intent-filter android:label="用靈動歌詞播放">
+            <intent-filter android:label="用雲朵詞播放">
                 <action android:name="android.intent.action.SEND" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <data android:mimeType="text/plain" />
@@ -69,7 +69,7 @@
         <receiver
             android:name=".LyricsWidget"
             android:exported="true"
-            android:label="靈動歌詞">
+            android:label="雲朵詞">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
             </intent-filter>

@@ -189,7 +189,7 @@ object Displays {
         if (ids.isEmpty()) return
         val v = RemoteViews(app.packageName, R.layout.widget_lyrics)
         val t = li.track
-        v.setTextViewText(R.id.w_title, if (t == null) "靈動歌詞" else "${t.title} · ${t.artist}".trim(' ', '·'))
+        v.setTextViewText(R.id.w_title, if (t == null) "雲朵詞" else "${t.title} · ${t.artist}".trim(' ', '·'))
         v.setTextViewText(R.id.w_line, when {
             t == null -> "播放音樂時顯示歌詞"
             li.index >= 0 -> li.current

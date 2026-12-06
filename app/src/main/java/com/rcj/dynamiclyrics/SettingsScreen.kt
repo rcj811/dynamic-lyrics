@@ -82,7 +82,7 @@ fun SettingsScreen(refresh: Int, requestNotify: () -> Unit, onCheckUpdate: () ->
         SliderRow("懸浮窗字體 ${s.overlayFont}", s.overlayFont, 12..40) { v -> Prefs.update { it.copy(overlayFont = v) } }
         Toggle("鎖定畫面 / 通知列歌詞", "鎖定畫面直接看到目前這句歌詞", s.notification) { v -> Prefs.update { it.copy(notification = v) } }
         Toggle("點亮螢幕就顯示全螢幕歌詞", "播放中按電源鍵亮螢幕，直接在鎖定畫面上顯示大字歌詞（需要懸浮窗權限）", s.wakeShow) { v -> Prefs.update { it.copy(wakeShow = v) } }
-        Text("桌面小工具：長按桌面 → 小工具 → 找「靈動歌詞」拖到桌面。", color = Color(0xB3FFFFFF), fontSize = 13.sp, modifier = Modifier.padding(vertical = 8.dp))
+        Text("桌面小工具：長按桌面 → 小工具 → 找「雲朵詞」拖到桌面。", color = Color(0xB3FFFFFF), fontSize = 13.sp, modifier = Modifier.padding(vertical = 8.dp))
 
         Header("歌詞")
         Toggle("顯示中文翻譯", "外文歌先用網易雲 / QQ 音樂的人工翻譯，沒有才用 Google 翻譯", s.translation) { v -> Prefs.update { it.copy(translation = v) } }
@@ -93,7 +93,7 @@ fun SettingsScreen(refresh: Int, requestNotify: () -> Unit, onCheckUpdate: () ->
         SpotifySection(onLogin) { spRefresh++ }
 
         Header("關於")
-        Text("靈動歌詞 ${Updater.currentVersion(c)}", color = Color.White)
+        Text("雲朵詞 ${Updater.currentVersion(c)}", color = Color.White)
         Text("歌詞來源：網易雲音樂、QQ 音樂、LRCLIB；簡繁轉換字典：zhconv（GPLv2）", color = Color(0x99FFFFFF), fontSize = 12.sp)
         OutlinedButton(onClick = onCheckUpdate, modifier = Modifier.padding(top = 8.dp)) { Text("檢查更新", color = Gold) }
         Spacer(Modifier.height(40.dp))

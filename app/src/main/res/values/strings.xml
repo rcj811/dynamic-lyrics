@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">靈動歌詞</string>
+    <string name="app_name">雲朵詞</string>
     <string name="channel_playing">播放中</string>
     <string name="widget_desc">隨音樂顯示即時歌詞與翻譯</string>
 </resources>

@@ -83,7 +83,7 @@ jobs:
           git checkout -f ${{ github.sha }}
           PREV=$(git tag -l 'build-*' --sort=-v:refname | head -1)
           {
-            echo "## 靈動歌詞 v1.0.${{ github.run_number }}"
+            echo "## 雲朵詞 v1.0.${{ github.run_number }}"
             echo
             echo "### 更新內容"
             if [ -n "$PREV" ]; then
@@ -105,7 +105,7 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           tag_name: build-${{ github.run_number }}
-          name: 靈動歌詞 v1.0.${{ github.run_number }}
+          name: 雲朵詞 v1.0.${{ github.run_number }}
           body_path: notes.md
           files: |
             dynamic-lyrics-${{ github.run_number }}.apk
