@@ -412,6 +412,8 @@ public sealed class MainWindow : Window
         p.Children.Add(Ui.Header("桌面浮動歌詞"));
         p.Children.Add(Ui.Check("顯示浮動歌詞", s.FloatEnabled, v => Settings.Update(x => x.FloatEnabled = v)));
         p.Children.Add(Ui.Check("鎖定（滑鼠可穿透，不會擋到底下的視窗）　快捷鍵 Ctrl+Alt+L 鎖定 / 解鎖", s.FloatLocked, v => Settings.Update(x => x.FloatLocked = v)));
+        p.Children.Add(Ui.Check("鎖定時在歌詞旁顯示解鎖小圖示 🔒", s.ShowUnlockBadge, v => Settings.Update(x => x.ShowUnlockBadge = v)));
+        p.Children.Add(Ui.Check("工具列放在歌詞上方（不勾＝在下方）", s.ToolbarOnTop, v => Settings.Update(x => x.ToolbarOnTop = v)));
         p.Children.Add(Ui.Check("顯示中文翻譯", s.FloatTranslation, v => Settings.Update(x => x.FloatTranslation = v)));
         p.Children.Add(Ui.Check("暫停播放時自動隱藏", s.HideWhenPaused, v => Settings.Update(x => x.HideWhenPaused = v)));
         p.Children.Add(Ui.Check("文字陰影（任何背景都看得清楚）", s.Shadow, v => Settings.Update(x => x.Shadow = v)));

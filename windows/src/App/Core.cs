@@ -53,6 +53,8 @@ public sealed class Settings
     public double FloatLeft { get; set; } = double.NaN;
     public double FloatTop { get; set; } = double.NaN;
     public bool HideWhenPaused { get; set; } = true;
+    public bool ToolbarOnTop { get; set; } = false;      // 工具列在歌詞上方
+    public bool ShowUnlockBadge { get; set; } = true;    // 鎖定時在歌詞旁顯示解鎖小圖示
 
     // 歌詞
     public bool Translation { get; set; } = true;

@@ -26,8 +26,11 @@ public sealed class FloatingWindow : Window
     readonly Button playBtn;
     readonly RectangleGeometry clip = new(new Rect(0, 0, 0, 0));
     readonly DispatcherTimer topmostTimer;
+    readonly StackPanel stack = new();
     bool locked;
     bool hovering;
+    bool forceChrome;
+    bool? toolbarOnTop;
 
     public FloatingWindow()
     {
@@ -66,15 +69,12 @@ public sealed class FloatingWindow : Window
         toolbar.Children.Add(ToolButton("⟷−", "變窄", () => Settings.Update(s => s.FloatWidth = Math.Max(300, s.FloatWidth - 100))));
         toolbar.Children.Add(ToolButton("⟷+", "變寬", () => Settings.Update(s => s.FloatWidth = Math.Min(SystemParameters.VirtualScreenWidth, s.FloatWidth + 100))));
         toolbar.Children.Add(ToolButton("譯", "顯示 / 隱藏翻譯", () => Settings.Update(s => s.FloatTranslation = !s.FloatTranslation)));
+        toolbar.Children.Add(ToolButton("⇅", "工具列和歌詞上下互換", () => Settings.Update(s => s.ToolbarOnTop = !s.ToolbarOnTop)));
         toolbar.Children.Add(ToolButton("🔒", "鎖定（滑鼠穿透，Ctrl+Alt+L 解鎖）", () => Settings.Update(s => s.FloatLocked = true)));
         toolbar.Children.Add(ToolButton("⚙", "設定", () => CloudApp.ShowMain(2)));
         toolbar.Children.Add(ToolButton("✕", "關閉浮動歌詞", () => Settings.Update(s => s.FloatEnabled = false)));
         toolbar.Visibility = Visibility.Hidden;
 
-        var stack = new StackPanel();
-        stack.Children.Add(lineBox);
-        stack.Children.Add(transText);
-        stack.Children.Add(toolbar);
         panel.Child = stack;
         panel.CornerRadius = new CornerRadius(14);
         panel.Padding = new Thickness(16, 8, 16, 8);
@@ -148,13 +148,55 @@ public sealed class FloatingWindow : Window
         transText.Effect = fx;
         Width = s.FloatWidth;
         ApplyLock(s.FloatLocked);
+        ArrangeToolbar(s.ToolbarOnTop);
         UpdateChrome();
     }
+
+    /// <summary>工具列放在歌詞上方或下方；切換時歌詞維持在原本的螢幕位置。</summary>
+    void ArrangeToolbar(bool onTop)
+    {
+        if (toolbarOnTop == onTop) return;
+        bool first = toolbarOnTop == null;
+        double before = first ? 0 : LyricsTopOnScreen();
+        toolbarOnTop = onTop;
+        stack.Children.Clear();
+        toolbar.Margin = onTop ? new Thickness(0, 0, 0, 4) : new Thickness(0, 4, 0, 0);
+        if (onTop) stack.Children.Add(toolbar);
+        stack.Children.Add(lineBox);
+        stack.Children.Add(transText);
+        if (!onTop) stack.Children.Add(toolbar);
+        if (!first && IsLoaded)
+        {
+            UpdateLayout();
+            Top += before - LyricsTopOnScreen();
+            Settings.Update(x => { x.FloatLeft = Left; x.FloatTop = Top; }, notify: false);
+        }
+    }
+
+    double LyricsTopOnScreen()
+    {
+        try { return Top + lineBox.TranslatePoint(new Point(0, 0), this).Y; } catch { return Top; }
+    }
+
+    /// <summary>歌詞文字右邊的位置（螢幕座標，給解鎖小圖示用）。</summary>
+    public Rect LyricsRectOnScreen()
+    {
+        try
+        {
+            var a = hiText.TranslatePoint(new Point(0, 0), this);
+            var b = hiText.TranslatePoint(new Point(hiText.ActualWidth, hiText.ActualHeight), this);
+            return new Rect(Left + a.X, Top + a.Y, Math.Max(0, b.X - a.X), Math.Max(1, b.Y - a.Y));
+        }
+        catch { return new Rect(Left, Top, Width, 40); }
+    }
+
+    /// <summary>自我測試用：不用滑鼠也顯示工具列。</summary>
+    public void ForceChrome(bool on) { forceChrome = on; UpdateChrome(); }
 
     void UpdateChrome()
     {
         var s = Settings.Current;
-        var showChrome = hovering && !locked;
+        var showChrome = (hovering || forceChrome) && !locked;
         toolbar.Visibility = showChrome ? Visibility.Visible : Visibility.Hidden;
         byte alpha = (byte)Math.Round(255 * Math.Clamp(showChrome ? Math.Max(0.45, s.BackgroundOpacity) : s.BackgroundOpacity, 0, 1));
         panel.Background = new SolidColorBrush(Color.FromArgb(alpha, 0x10, 0x0E, 0x18));

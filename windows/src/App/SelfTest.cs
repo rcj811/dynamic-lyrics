@@ -132,6 +132,25 @@ public static class SelfTest
         Snap((FrameworkElement)fw.Content, "2-floating-custom", true);
         ScreenShot("3-desktop-with-floating");
 
+        // 3b. 工具列在下方 / 上方
+        fw.ForceChrome(true);
+        Settings.Update(s => s.ToolbarOnTop = false);
+        fw.ApplySettings(); fw.SetLine(LyricsEngine.Info());
+        await Pump(200);
+        Snap((FrameworkElement)fw.Content, "2b-toolbar-bottom", true);
+        var lyricsTopBefore = fw.LyricsRectOnScreen().Top;
+        Settings.Update(s => s.ToolbarOnTop = true);
+        fw.ApplySettings(); fw.SetLine(LyricsEngine.Info());
+        await Pump(200);
+        Snap((FrameworkElement)fw.Content, "2c-toolbar-top", true);
+        var rect = fw.LyricsRectOnScreen();
+        var tbPanel = (System.Windows.Controls.StackPanel)((System.Windows.Controls.Border)fw.Content).Child;
+        Ok(tbPanel.Children[0] is System.Windows.Controls.StackPanel { Orientation: System.Windows.Controls.Orientation.Horizontal }, "工具列可移到歌詞上方");
+        Ok(Math.Abs(rect.Top - lyricsTopBefore) < 3, $"互換時歌詞位置不跳動（差 {Math.Abs(rect.Top - lyricsTopBefore):0.0}）");
+        fw.ForceChrome(false);
+        Settings.Update(s => s.ToolbarOnTop = false);
+        fw.ApplySettings();
+
         // 4. 鎖定後滑鼠穿透
         Settings.Update(s => s.FloatLocked = true);
         fw.ApplySettings();
@@ -142,6 +161,23 @@ public static class SelfTest
         fw.ApplySettings();
         Ok((GetWindowLong(h, -20) & 0x20) == 0, "解鎖後恢復可點擊");
         Ok(fw.Topmost, "浮動歌詞永遠在最上層");
+
+        // 4b. 鎖定時的解鎖小圖示
+        Settings.Update(s => s.FloatLocked = true);
+        fw.ApplySettings(); fw.SetLine(LyricsEngine.Info());
+        var badge = new UnlockBadge();
+        badge.PlaceNear(fw.LyricsRectOnScreen(), new Rect(fw.Left, fw.Top, fw.ActualWidth, fw.ActualHeight));
+        badge.Show();
+        await Pump(300);
+        var bh = new WindowInteropHelper(badge).Handle;
+        Ok((GetWindowLong(bh, -20) & 0x20) == 0, "解鎖小圖示本身可以點（不穿透）");
+        var lr = fw.LyricsRectOnScreen();
+        Ok(badge.Left >= lr.Right - 1 && badge.Top > lr.Top - 30 && badge.Top < lr.Bottom, $"小圖示在歌詞右邊（歌詞右緣 {lr.Right:0}，圖示 {badge.Left:0},{badge.Top:0}）");
+        ScreenShot("3b-desktop-locked-with-badge");
+        UnlockBadge.Unlock();
+        fw.ApplySettings();
+        Ok(!Settings.Current.FloatLocked && (GetWindowLong(h, -20) & 0x20) == 0, "點小圖示後解除鎖定");
+        badge.Close();
         fw.Close();
 
         // 5. 主視窗（歌詞、設定、搜尋）
