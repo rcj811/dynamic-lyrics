@@ -42,9 +42,9 @@ adb shell input keyevent KEYCODE_SLEEP; sleep 2
 adb shell input keyevent KEYCODE_WAKEUP; sleep 4; shot 5-lockscreen
 adb shell wm dismiss-keyguard; sleep 2
 
-note "6 中文歌（周杰倫 晴天）"
+note "6 中文歌（周杰倫 粉色海洋）"
 adb shell am start -W -n $PKG/.MainActivity
-adb shell am start -W -a android.intent.action.SEND -t text/plain --es android.intent.extra.TEXT "https://www.youtube.com/watch?v=DYptgVvkVLQ" -n $PKG/.MainActivity
+adb shell am start -W -a android.intent.action.SEND -t text/plain --es android.intent.extra.TEXT "https://youtu.be/F_dGEjzRG_Y" -n $PKG/.MainActivity
 sleep 30; shot 6-chinese; playing; alive
 
 note "7 搜尋頁 / 設定頁"

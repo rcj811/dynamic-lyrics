@@ -146,6 +146,7 @@ class MainActivity : ComponentActivity(), PlayActions {
                     waitController()
                     playYouTube(listOf(r), 0)
                 } catch (e: Exception) {
+                    android.util.Log.w(LyricsEngine.TAG, "分享網址播放失敗 $id", e)
                     toast("無法讀取影片：${e.message}")
                 }
             }
