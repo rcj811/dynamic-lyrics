@@ -32,6 +32,38 @@ object TextUtil {
 
     fun needsTranslation(lyrics: Lyrics): Boolean = detect(lyrics.plainText) != Lang.CHINESE
 
+    // 韓文羅馬拼音（Revised Romanization）與日文羅馬字的音節
+    private val koSyllable = "(?:kk|tt|pp|ss|jj|ch|g|n|d|r|l|m|b|s|j|k|t|p|h)?(?:yae|yeo|wae|ae|ya|eo|ye|wa|oe|yo|wo|we|wi|yu|eu|ui|a|e|o|u|i)(?:ng|k|n|t|l|m|p|g|d|b|s|r)?"
+    private val jaSyllable = "(?:kk|ss|tt|pp|ky|gy|sh|ch|ts|ny|hy|my|ry|by|py|k|s|t|n|h|f|m|y|r|w|g|z|j|d|b|p)?(?:a|i|u|e|o)n?"
+    private val koWord = Regex("^(?:$koSyllable)+$")
+    private val jaWord = Regex("^(?:$jaSyllable)+$")
+    private val commonEnglish = setOf(
+        "i", "a", "the", "you", "me", "my", "to", "and", "is", "it", "in", "on", "of", "we", "be", "so", "no", "go", "oh", "baby",
+        "love", "yeah", "na", "la", "ooh", "uh", "hey", "do", "up", "all", "for", "your", "that", "this", "with", "know", "just",
+    )
+
+    /** 判斷是不是「用英文字母拼的韓文 / 日文」歌詞（例如一串 gana dara maba 這樣的拼音字）。 */
+    fun isRomanized(text: String): Boolean {
+        val words = Regex("[A-Za-z']+").findAll(text).map { it.value.lowercase().replace("'", "") }.filter { it.isNotEmpty() }.toList()
+        if (words.size < 15) return false
+        // 原文本身有韓文 / 日文字就不算
+        val l = detect(text)
+        if (l == Lang.KOREAN || l == Lang.JAPANESE || l == Lang.CHINESE) return false
+        val content = words.filter { it !in commonEnglish }
+        if (content.size < 10) return false
+        val ko = content.count { koWord.matches(it) }
+        val ja = content.count { jaWord.matches(it) }
+        return maxOf(ko, ja) * 100 >= content.size * 72
+    }
+
+    /** 給清單顯示的文字種類。 */
+    fun scriptLabel(text: String): String = when (detect(text)) {
+        Lang.CHINESE -> "中文"
+        Lang.JAPANESE -> "日文"
+        Lang.KOREAN -> "韓文"
+        Lang.OTHER -> if (isRomanized(text)) "羅馬拼音" else "英文/其他"
+    }
+
     // ---------------- 標題清理 ----------------
 
     data class Query(val title: String, val artist: String)

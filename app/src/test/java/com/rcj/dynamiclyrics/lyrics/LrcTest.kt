@@ -9,11 +9,11 @@ import org.junit.Test
 
 class LrcTest {
     @Test fun parsesBasicTimestamps() {
-        val p = Lrc.parse("[ti:晴天]\n[00:12.34]故事的小黃花\n[01:02.5]從出生那年就飄著\n[00:05]前奏")
+        val p = Lrc.parse("[ti:測試歌名]\n[00:12.34]測試歌詞第一行\n[01:02.5]測試歌詞第二行\n[00:05]前奏")
         assertEquals(3, p.size)
         assertEquals(5000L, p[0].first)
         assertEquals(12340L, p[1].first)
-        assertEquals("故事的小黃花", p[1].second)
+        assertEquals("測試歌詞第一行", p[1].second)
         assertEquals(62500L, p[2].first)
     }
 

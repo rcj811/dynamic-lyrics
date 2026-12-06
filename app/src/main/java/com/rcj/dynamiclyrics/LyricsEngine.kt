@@ -2,7 +2,6 @@ package com.rcj.dynamiclyrics
 
 import android.content.Context
 import android.util.Log
-import com.rcj.dynamiclyrics.lyrics.Candidate
 import com.rcj.dynamiclyrics.lyrics.LyricLine
 import com.rcj.dynamiclyrics.lyrics.Lyrics
 import com.rcj.dynamiclyrics.lyrics.LyricsFinder
@@ -92,13 +91,20 @@ object LyricsEngine {
         NowPlaying.state.value.track?.let { load(it, force = true) }
     }
 
-    /** 手動換歌詞：列出所有來源的候選。 */
-    suspend fun candidates(title: String, artist: String, durationMs: Long): List<LyricsFinder.Scored> =
-        withContext(Dispatchers.IO) { finder.searchAll(title, artist, durationMs) }
+    /** 手動換歌詞：搜尋所有來源，並抓好每一個的歌詞內容給使用者預覽。 */
+    suspend fun previews(title: String, artist: String, durationMs: Long): List<LyricsFinder.Preview> =
+        withContext(Dispatchers.IO) {
+            try { finder.previewAll(title, artist, durationMs).filter { it.lyrics != null } } catch (e: Exception) { Log.w(TAG, "列出歌詞來源失敗", e); emptyList() }
+        }
 
-    suspend fun choose(t: Track, c: Candidate): Boolean {
-        val l = withContext(Dispatchers.IO) { try { finder.fetch(c) } catch (_: Exception) { null } } ?: return false
+    /** 使用者選定某一份歌詞（會補翻譯、轉繁體，並記住這首歌的選擇）。 */
+    suspend fun choose(t: Track, p: LyricsFinder.Preview, all: List<LyricsFinder.Preview>): Boolean {
+        val raw = p.lyrics ?: return false
+        val l = withContext(Dispatchers.IO) {
+            try { finder.finish(raw, all.filter { it !== p }.mapNotNull { it.lyrics }) } catch (_: Exception) { null }
+        } ?: return false
         withContext(Dispatchers.IO) { writeCache(t, l) }
+        Log.i(TAG, "手動選擇歌詞：${p.s.c.source}「${p.s.c.title}」翻譯=${l.translationSource}")
         if (NowPlaying.state.value.track?.key == t.key) _state.value = LyricsState.Found(t, l)
         return true
     }

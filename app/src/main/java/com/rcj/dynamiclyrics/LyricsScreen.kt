@@ -256,16 +256,18 @@ private fun LyricsPicker(track: Track, onDismiss: () -> Unit) {
     val q = remember(track.key) { TextUtil.cleanQuery(track.title, track.artist) }
     var title by remember { mutableStateOf(q.title) }
     var artist by remember { mutableStateOf(q.artist) }
-    var results by remember { mutableStateOf<List<LyricsFinder.Scored>?>(null) }
+    var results by remember { mutableStateOf<List<LyricsFinder.Preview>>(emptyList()) }
+    var searched by remember { mutableStateOf(false) }
     var busy by remember { mutableStateOf(false) }
     var msg by remember { mutableStateOf("") }
     val scope = rememberCoroutineScope()
     fun search() {
         busy = true; msg = ""
         scope.launch {
-            results = LyricsEngine.candidates(title, artist, track.durationMs)
+            results = LyricsEngine.previews(title, artist, track.durationMs)
+            searched = true
             busy = false
-            if (results.isNullOrEmpty()) msg = "沒有結果，試試修改歌名或歌手"
+            if (results.isEmpty()) msg = "沒有找到歌詞，試試修改歌名或歌手"
         }
     }
     LaunchedEffect(Unit) { search() }
@@ -279,25 +281,38 @@ private fun LyricsPicker(track: Track, onDismiss: () -> Unit) {
                 OutlinedTextField(title, { title = it }, label = { Text("歌名") }, singleLine = true, modifier = Modifier.fillMaxWidth())
                 OutlinedTextField(artist, { artist = it }, label = { Text("歌手") }, singleLine = true, modifier = Modifier.fillMaxWidth())
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    TextButton(onClick = { search() }, enabled = !busy) { Text("搜尋") }
-                    if (busy) CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp)
+                    TextButton(onClick = { search() }, enabled = !busy) { Text("重新搜尋") }
+                    if (busy) {
+                        CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp)
+                        Text("  正在查詢所有來源…", fontSize = 12.sp)
+                    } else if (searched && results.isNotEmpty()) Text("共 ${results.size} 份歌詞，點一下套用", fontSize = 12.sp)
                     Text(msg, fontSize = 12.sp)
                 }
-                LazyColumn(Modifier.height(320.dp)) {
-                    itemsIndexed(results ?: emptyList()) { _, r ->
+                LazyColumn(Modifier.height(360.dp)) {
+                    itemsIndexed(results) { _, r ->
+                        val l = r.lyrics ?: return@itemsIndexed
+                        val sample = l.lines.map { it.text }.filter { it.isNotBlank() }.drop(3).take(2).joinToString(" / ")
                         Column(
                             Modifier.fillMaxWidth().clickable {
                                 busy = true
                                 scope.launch {
-                                    val ok = LyricsEngine.choose(track, r.c)
+                                    val ok = LyricsEngine.choose(track, r, results)
                                     busy = false
-                                    if (ok) onDismiss() else msg = "這個來源沒有歌詞，換一個試試"
+                                    if (ok) onDismiss() else msg = "套用失敗，換一個試試"
                                 }
                             }.padding(vertical = 8.dp)
                         ) {
-                            Text(r.c.title, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                            val d = r.c.durationMs / 1000
-                            Text("${r.c.artist} · ${r.c.source} · ${d / 60}:${"%02d".format(d % 60)}", fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            Text(r.s.c.title, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            val d = r.s.c.durationMs / 1000
+                            Text("${r.s.c.artist} · ${r.s.c.source} · ${d / 60}:${"%02d".format(d % 60)}", fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            val tags = listOfNotNull(
+                                if (l.synced) "同步" else "無時間軸",
+                                r.script.takeIf { it.isNotEmpty() },
+                                if (l.hasTranslation) "附中文翻譯" else null,
+                                if (r.romanized) "⚠ 羅馬拼音" else null,
+                            ).joinToString("｜")
+                            Text(tags, fontSize = 12.sp, color = if (r.romanized) Color(0xFFFFB74D) else Gold)
+                            if (sample.isNotEmpty()) Text(sample, fontSize = 11.sp, maxLines = 2, overflow = TextOverflow.Ellipsis, color = Color(0x99FFFFFF))
                         }
                     }
                 }

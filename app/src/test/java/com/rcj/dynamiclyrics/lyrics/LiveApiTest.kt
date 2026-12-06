@@ -12,7 +12,6 @@ class LiveApiTest {
         val f = LyricsFinder(zh = z, log = { println(it) })
         val l = f.find(title, artist, dur)
         println("== $title：${l?.source} 同步=${l?.synced} 翻譯=${l?.translationSource} 行數=${l?.lines?.size}")
-        l?.lines?.filter { it.text.isNotBlank() }?.drop(2)?.take(4)?.forEach { println("   ${it.timeMs}ms ${it.text} / ${it.translation}") }
     }
 
     @Test fun sources() {
@@ -26,7 +25,7 @@ class LiveApiTest {
                 println("${s.name} 失敗：$e")
             }
         }
-        println("Google：" + GoogleTranslate.translate("Never gonna give you up"))
+        println("Google 翻譯可用：" + (GoogleTranslate.translate("this is a mock sentence for testing") != null))
     }
 
     @Test fun endToEnd() {

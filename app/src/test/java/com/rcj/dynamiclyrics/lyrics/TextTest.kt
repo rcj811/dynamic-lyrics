@@ -1,6 +1,7 @@
 package com.rcj.dynamiclyrics.lyrics
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -24,10 +25,10 @@ class TextTest {
     }
 
     @Test fun detectsLanguage() {
-        assertEquals(TextUtil.Lang.CHINESE, TextUtil.detect("故事的小黃花 從出生那年就飄著 oh yeah"))
-        assertEquals(TextUtil.Lang.JAPANESE, TextUtil.detect("無敵の笑顔で荒らすメディア 知りたいその秘密ミステリアス"))
-        assertEquals(TextUtil.Lang.KOREAN, TextUtil.detect("사랑해요 정말로 너를"))
-        assertEquals(TextUtil.Lang.OTHER, TextUtil.detect("Never gonna give you up"))
+        assertEquals(TextUtil.Lang.CHINESE, TextUtil.detect("這是第一行測試文字 這是第二行測試文字 oh yeah"))
+        assertEquals(TextUtil.Lang.JAPANESE, TextUtil.detect("これはテスト用の文章です ひらがなとカタカナ"))
+        assertEquals(TextUtil.Lang.KOREAN, TextUtil.detect("이것은 테스트 문장입니다 가짜 데이터"))
+        assertEquals(TextUtil.Lang.OTHER, TextUtil.detect("this is a mock english line for tests"))
     }
 
     @Test fun similarity() {
@@ -45,7 +46,31 @@ class TextTest {
     @Test fun zhConverterRealDictionary() {
         val f = java.io.File("src/main/assets/s2tw.txt")
         val z = ZhConverter.load(f.inputStream())
-        assertEquals("故事的小黃花 從出生那年就飄著", z.toTw("故事的小黄花 从出生那年就飘着"))
+        assertEquals("這是測試說明", z.toTw("这是测试说明"))
         assertEquals("軟體", z.toTw("软件"))
+    }
+
+    /** 程式產生的假拼音字（沒有任何真實歌詞）。 */
+    private fun mockRomanized(n: Int): String {
+        val syl = listOf("ga", "na", "da", "ra", "ma", "ba", "sa", "ja", "ha", "ki", "ni", "di", "ri", "mi", "bi", "si", "ji", "hi", "geo", "neo", "deo")
+        return (0 until n).joinToString(" ") { i -> syl[i % syl.size] + syl[(i * 7 + 3) % syl.size] + if (i % 3 == 0) "yo" else "" }
+    }
+
+    private fun mockEnglish(n: Int) = (0 until n).joinToString(" ") { "mock english sentence number $it for testing only" }
+
+    @Test fun detectsRomanizedText() {
+        assertTrue(TextUtil.isRomanized(mockRomanized(40)))
+        assertEquals("羅馬拼音", TextUtil.scriptLabel(mockRomanized(40)))
+    }
+
+    @Test fun englishIsNotRomanized() {
+        assertFalse(TextUtil.isRomanized(mockEnglish(10)))
+        assertEquals("英文/其他", TextUtil.scriptLabel(mockEnglish(10)))
+        assertFalse(TextUtil.isRomanized("too short"))
+    }
+
+    @Test fun nativeScriptIsNotRomanized() {
+        assertFalse(TextUtil.isRomanized("이것은 테스트 문장입니다 가짜 데이터 ".repeat(10)))
+        assertEquals("韓文", TextUtil.scriptLabel("이것은 테스트 문장입니다 가짜 데이터"))
     }
 }

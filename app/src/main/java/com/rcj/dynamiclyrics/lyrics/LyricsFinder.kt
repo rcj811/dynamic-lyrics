@@ -63,45 +63,83 @@ class LyricsFinder(
         return pick(ranked)
     }
 
-    /** 依分數依序抓歌詞，第一個有同步時間軸的就用；都沒有就用純文字。 */
+    /** 抓到歌詞的候選（給自動挑選與「換歌詞」清單用）。 */
+    data class Preview(val s: Scored, val lyrics: Lyrics?) {
+        val script get() = lyrics?.let { TextUtil.scriptLabel(it.plainText) } ?: ""
+        val romanized get() = lyrics?.let { TextUtil.isRomanized(it.plainText) } ?: false
+    }
+
+    /** 同時抓多個候選的歌詞。 */
+    fun fetchMany(list: List<Scored>, max: Int): List<Preview> {
+        if (list.isEmpty()) return emptyList()
+        val take = list.take(max)
+        val pool = Executors.newFixedThreadPool(minOf(6, take.size))
+        try {
+            val fs = take.map { sc ->
+                pool.submit(Callable {
+                    try { fetchFor(sc.c) } catch (e: Exception) { log("  抓取失敗 ${sc.c.source}：${e.message}"); null }
+                })
+            }
+            return take.mapIndexed { i, sc -> Preview(sc, try { fs[i].get(20, TimeUnit.SECONDS) } catch (_: Exception) { null }) }
+        } finally {
+            pool.shutdownNow()
+        }
+    }
+
+    /** 歌詞品質：有時間軸 > 有中文翻譯 > 原文；羅馬拼音（韓文 / 日文拼音）扣分。 */
+    private fun quality(p: Preview): Double {
+        val l = p.lyrics ?: return -100.0
+        var q = p.s.score * 3
+        if (l.synced) q += 3
+        if (l.hasTranslation) q += 1.5
+        if (p.romanized) q -= 2.5
+        return q
+    }
+
+    /** 抓分數接近的幾個候選，挑品質最好的。 */
     fun pick(ranked: List<Scored>): Lyrics? {
         val good = ranked.filter { it.score >= ACCEPT }
-        var plainFallback: Lyrics? = null
-        var chosen: Lyrics? = null
-        var chosenScore: Scored? = null
-        for (s in good.take(8)) {
-            val l = try { fetchFor(s.c) } catch (e: Exception) { log("  抓取失敗 ${s.c.source}：${e.message}"); null } ?: continue
-            if (l.synced) { chosen = l; chosenScore = s; break }
-            if (plainFallback == null) plainFallback = l
-        }
-        var result = chosen ?: plainFallback ?: return null
+        if (good.isEmpty()) return null
+        val top = good.first().score
+        val previews = fetchMany(good.filter { it.score >= top - 0.25 }, 8).filter { it.lyrics != null }
+        previews.forEach { log("  品質 ${"%.2f".format(quality(it))} [${it.s.c.source}] ${it.s.c.title} 同步=${it.lyrics!!.synced} 翻譯=${it.lyrics.hasTranslation} 文字=${it.script}") }
+        val best = previews.maxByOrNull { quality(it) } ?: return null
+        return finish(best.lyrics!!, previews.filter { it !== best }.mapNotNull { it.lyrics })
+    }
 
-        // 外文歌補翻譯
+    /** 補翻譯 + 轉繁體（自動挑選與手動選擇共用）。 */
+    fun finish(lyrics: Lyrics, others: List<Lyrics> = emptyList()): Lyrics {
+        var result = lyrics
         if (TextUtil.needsTranslation(result) && !result.hasTranslation) {
-            val borrowed = borrowTranslation(result, good.filter { it !== chosenScore && it.c.source != LrcLib.name })
-            result = borrowed ?: machineTranslate(result)
+            if (TextUtil.isRomanized(result.plainText)) {
+                log("  這是羅馬拼音歌詞，不做機器翻譯")
+            } else {
+                result = borrowTranslation(result, others) ?: machineTranslate(result)
+            }
         }
         return toTraditional(result)
     }
 
-    fun fetch(c: Candidate): Lyrics? {
-        val l = fetchFor(c) ?: return null
-        var r = l
-        if (TextUtil.needsTranslation(r) && !r.hasTranslation) r = machineTranslate(r)
-        return toTraditional(r)
+    fun fetch(c: Candidate): Lyrics? = fetchFor(c)?.let { finish(it) }
+
+    /** 手動換歌詞：搜尋全部來源並抓每一個的歌詞預覽。 */
+    fun previewAll(title: String, artist: String, durationMs: Long): List<Preview> {
+        val ranked = searchAll(title, artist, durationMs)
+        val alt = TextUtil.preferCjk(title)
+        val more = if (alt != title) searchAll(alt, TextUtil.preferCjk(artist), durationMs) else emptyList()
+        val all = (ranked + more).distinctBy { it.c.source + "|" + it.c.id }.sortedByDescending { it.score }
+        // 每個來源最多 8 筆，避免一個來源洗版
+        val limited = all.groupBy { it.c.source }.values.flatMap { it.take(8) }.sortedByDescending { it.score }
+        return fetchMany(limited, 24)
     }
 
     private fun fetchFor(c: Candidate): Lyrics? = sources.firstOrNull { it.name == c.source }?.fetch(c)
 
     /** 從其他來源（同一首歌）借中文翻譯，依時間對齊。 */
-    private fun borrowTranslation(base: Lyrics, others: List<Scored>): Lyrics? {
+    private fun borrowTranslation(base: Lyrics, others: List<Lyrics>): Lyrics? {
         if (!base.synced) return null
-        for (o in others.take(5)) {
-            val l = try { fetchFor(o.c) } catch (_: Exception) { null }
-            if (l == null || !l.hasTranslation || !l.synced) {
-                log("  ${o.c.source}「${o.c.title}」沒有現成翻譯")
-                continue
-            }
+        for (l in others) {
+            if (!l.hasTranslation || !l.synced) continue
             val trans = l.lines.filter { !it.translation.isNullOrBlank() }
             var hit = 0
             val merged = base.lines.map { line ->
