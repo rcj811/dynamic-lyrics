@@ -29,15 +29,15 @@ public sealed class UnlockBadge : Window
         dot = new Border
         {
             Width = 28, Height = 28, CornerRadius = new CornerRadius(14), Cursor = Cursors.Hand,
-            Background = new SolidColorBrush(Color.FromArgb(0xB0, 0x10, 0x0E, 0x18)),
-            BorderBrush = new SolidColorBrush(Color.FromArgb(0x88, 0xFF, 0xFF, 0xFF)), BorderThickness = new Thickness(1),
+            Background = new SolidColorBrush(Color.FromArgb(0xE0, 0x5B, 0x3D, 0xF5)),
+            BorderBrush = Brushes.White, BorderThickness = new Thickness(1.5),
             ToolTip = "解除鎖定（也可以按 Ctrl+Alt+L）",
             Child = new TextBlock { Text = "🔒", FontSize = 14, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center },
         };
         Content = dot;
-        Opacity = 0.45;
+        Opacity = 0.75;
         MouseEnter += (_, _) => Opacity = 1;
-        MouseLeave += (_, _) => Opacity = 0.45;
+        MouseLeave += (_, _) => Opacity = 0.75;
         MouseLeftButtonUp += (_, _) => Unlock();
         SourceInitialized += (_, _) =>
         {
