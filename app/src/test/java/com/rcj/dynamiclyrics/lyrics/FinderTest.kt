@@ -7,7 +7,7 @@ import org.junit.Test
 class FinderTest {
     private class Fake(override val name: String, val cands: List<Candidate>, val lyrics: Map<String, Lyrics?>) : LyricSource {
         override fun search(title: String, artist: String, durationMs: Long) = cands
-        override fun fetch(c: Candidate) = lyrics[c.id]
+        override fun fetch(c: Candidate) = lyrics[c.id] ?: c.inlineSynced?.let { Lrc.build(it, null, name) }
     }
 
     private val lrcEn = "[00:10.00]Hello there\n[00:15.00]General Kenobi\n[00:20.00]You are a bold one"

@@ -69,7 +69,7 @@ class LyricsFinder(
         var plainFallback: Lyrics? = null
         var chosen: Lyrics? = null
         var chosenScore: Scored? = null
-        for (s in good.take(6)) {
+        for (s in good.take(8)) {
             val l = try { fetchFor(s.c) } catch (e: Exception) { log("  抓取失敗 ${s.c.source}：${e.message}"); null } ?: continue
             if (l.synced) { chosen = l; chosenScore = s; break }
             if (plainFallback == null) plainFallback = l
@@ -96,9 +96,12 @@ class LyricsFinder(
     /** 從其他來源（同一首歌）借中文翻譯，依時間對齊。 */
     private fun borrowTranslation(base: Lyrics, others: List<Scored>): Lyrics? {
         if (!base.synced) return null
-        for (o in others.take(4)) {
-            val l = try { fetchFor(o.c) } catch (_: Exception) { null } ?: continue
-            if (!l.hasTranslation || !l.synced) continue
+        for (o in others.take(5)) {
+            val l = try { fetchFor(o.c) } catch (_: Exception) { null }
+            if (l == null || !l.hasTranslation || !l.synced) {
+                log("  ${o.c.source}「${o.c.title}」沒有現成翻譯")
+                continue
+            }
             val trans = l.lines.filter { !it.translation.isNullOrBlank() }
             var hit = 0
             val merged = base.lines.map { line ->
@@ -109,6 +112,7 @@ class LyricsFinder(
                 ) { hit++; line.copy(translation = near.translation) } else line
             }
             val textLines = base.lines.count { it.text.isNotBlank() }
+            log("  ${l.source} 翻譯對上 $hit/$textLines 行")
             if (textLines > 0 && hit * 10 >= textLines * 6) {
                 log("  借用 ${l.source} 的翻譯（對上 $hit/$textLines 行）")
                 return base.copy(lines = merged, translationSource = l.source)
