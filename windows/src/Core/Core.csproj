@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <LangVersion>latest</LangVersion>
+    <RootNamespace>CloudLyrics.Core</RootNamespace>
+    <AssemblyName>CloudLyrics.Core</AssemblyName>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- 簡繁字典與 Android 版共用 -->
+    <EmbeddedResource Include="../../../app/src/main/assets/s2tw.txt" LogicalName="s2tw.txt" />
+  </ItemGroup>
+</Project>

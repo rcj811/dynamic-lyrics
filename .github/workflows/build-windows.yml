@@ -1,0 +1,117 @@
+name: Build Windows
+
+on:
+  push:
+    branches: [main]
+    paths: ['windows/**', 'app/src/main/assets/s2tw.txt', '.github/workflows/build-windows.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: build-windows
+  cancel-in-progress: true
+
+jobs:
+  win:
+    name: 編譯並測試 Windows 版
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+
+      - name: 單元測試（假資料）
+        run: |
+          set -o pipefail
+          dotnet test windows/tests/Core.Tests -c Release --logger "console;verbosity=normal" 2>&1 | tee test.log
+
+      - name: 線上歌詞 API 實測
+        if: always()
+        continue-on-error: true
+        run: LIVE=1 dotnet test windows/tests/Core.Tests -c Release --filter "FullyQualifiedName~LiveTests" --logger "console;verbosity=detailed" 2>&1 | tee live.log || true
+
+      - name: 編譯單一執行檔
+        run: |
+          set -o pipefail
+          pub() {
+            dotnet publish windows/src/App/App.csproj -c Release -r win-x64 --self-contained true \
+              -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:EnableCompressionInSingleFile=true \
+              -p:BuildNumber=$1 -o "$2" 2>&1 | tee -a build.log
+          }
+          pub ${{ github.run_number }} out
+          pub 0 out-old
+          ls -la out out-old
+
+      - name: 自我測試（畫面截圖、鎖定穿透、Spotify 回傳、媒體偵測）
+        shell: pwsh
+        run: |
+          $dir = "$env:RUNNER_TEMP\selftest"
+          $p = Start-Process -FilePath out/CloudLyrics.exe -ArgumentList '--selftest',$dir -PassThru -Wait
+          Write-Host "exit code: $($p.ExitCode)"
+          Get-Content "$dir\smoketest.log" -Encoding utf8
+          if ($p.ExitCode -ne 0) { exit 1 }
+
+      - name: 發布到 Releases
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          N=${{ github.run_number }}
+          cp out/CloudLyrics.exe CloudLyrics.exe
+          PREV=$(git tag -l 'win-build-*' --sort=-v:refname | head -1)
+          {
+            echo "## 雲朵詞 Windows 版 v1.0.$N"
+            echo
+            echo "下載 **CloudLyrics.exe** 直接執行（Windows 10 / 11，免安裝）。之後會自動線上更新。"
+            echo
+            echo "### 更新內容"
+            if [ -n "$PREV" ]; then git log "$PREV"..HEAD --no-merges --pretty='- %s' -- windows | head -30; else echo "- Windows 版第一版"; fi
+          } > notes.md
+          gh release create "win-build-$N" CloudLyrics.exe --title "雲朵詞 Windows 版 v1.0.$N" --notes-file notes.md --latest=false
+
+      - name: 線上更新實測（舊版 → 自動更新到剛發布的版本）
+        shell: pwsh
+        run: |
+          $dir = "$env:RUNNER_TEMP\upd"
+          New-Item -ItemType Directory -Force $dir | Out-Null
+          Copy-Item out-old/CloudLyrics.exe "$dir\CloudLyrics.exe"
+          $before = (Get-Item "$dir\CloudLyrics.exe").VersionInfo.FileBuildPart
+          Write-Host "舊版 build $before"
+          Start-Process -FilePath "$dir\CloudLyrics.exe" -ArgumentList '--tray'
+          $ok = $false
+          for ($i = 0; $i -lt 60; $i++) {
+            Start-Sleep 5
+            try { $b = (Get-Item "$dir\CloudLyrics.exe").VersionInfo.FileBuildPart } catch { $b = -1 }
+            if ($b -eq ${{ github.run_number }}) { $ok = $true; break }
+          }
+          Start-Sleep 8
+          $procs = Get-Process CloudLyrics -ErrorAction SilentlyContinue
+          Write-Host "更新後執行中的雲朵詞：$($procs.Count) 個"
+          Get-Content "$env:LOCALAPPDATA\CloudLyrics\app.log" -Encoding utf8 -ErrorAction SilentlyContinue | Select-String "更新|換成" | Select-Object -Last 15
+          $procs | Stop-Process -Force -ErrorAction SilentlyContinue
+          if ($ok) { "線上更新成功：build $before → ${{ github.run_number }}，更新後程式有自動重新開啟：$($procs.Count -gt 0)" | Tee-Object -FilePath update.txt }
+          else { "線上更新失敗：版本仍是 $b" | Tee-Object -FilePath update.txt; exit 1 }
+
+      - name: 保存紀錄與截圖到 ci-logs-win 分支
+        if: always()
+        run: |
+          mkdir -p /tmp/w
+          cp "$RUNNER_TEMP"/selftest/*.png "$RUNNER_TEMP"/selftest/smoketest.log /tmp/w/ 2>/dev/null || true
+          cp test.log live.log update.txt /tmp/w/ 2>/dev/null || true
+          grep -E "error|Error|錯誤" build.log | head -80 > /tmp/w/build-errors.txt 2>/dev/null || true
+          echo "run=${{ github.run_number }} status=${{ job.status }}" > /tmp/w/status.txt
+          git config user.name ci-bot; git config user.email ci-bot@users.noreply.github.com
+          git checkout --orphan ci-logs-win
+          git rm -rf --cached . > /dev/null
+          rm -rf logs && mkdir -p logs && cp /tmp/w/* logs/ 2>/dev/null || true
+          git add -f logs
+          git commit -m "windows ${{ github.run_number }}: ${{ job.status }}" > /dev/null
+          git push -f origin HEAD:ci-logs-win
