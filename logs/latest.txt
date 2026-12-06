@@ -1,0 +1,92 @@
+run=10 status=success sha=90455770eb9b34e5c5f16bfc3115953b25844cb7
+---- errors ----
+---- tests ----
+> Task :app:checkKotlinGradlePluginConfigurationErrors SKIPPED
+FinderTest > prefersNativeScriptOverRomanizedAndSkipsMachineTranslation PASSED
+FinderTest > romanizedOnlyIsNotMachineTranslated PASSED
+FinderTest > picksBestSyncedAndBorrowsTranslation PASSED
+FinderTest > usesMachineTranslationWhenNoneAvailable PASSED
+FinderTest > rejectsWrongDuration PASSED
+FinderTest > previewAllListsEverySource PASSED
+FinderTest > convertsChineseToTraditional PASSED
+LiveApiTest > sources SKIPPED
+LiveApiTest > endToEnd SKIPPED
+LrcTest > indexAndProgress PASSED
+LrcTest > plainLyricsWithoutTime PASSED
+LrcTest > parsesBasicTimestamps PASSED
+LrcTest > buildMergesTranslationAndSkipsCredits PASSED
+LrcTest > multipleTagsOnOneLine PASSED
+LrcTest > offsetAndWordTags PASSED
+ParsersTest > google PASSED
+ParsersTest > lrclib PASSED
+ParsersTest > qq PASSED
+ParsersTest > netEase PASSED
+TextTest > cleansYoutubeTitles PASSED
+TextTest > detectsLanguage PASSED
+TextTest > detectsRomanizedText PASSED
+TextTest > englishIsNotRomanized PASSED
+TextTest > nativeScriptIsNotRomanized PASSED
+TextTest > zhConverterLongestMatch PASSED
+TextTest > similarity PASSED
+TextTest > zhConverterRealDictionary PASSED
+---- tail ----
+
+TextTest > detectsLanguage PASSED
+
+TextTest > detectsRomanizedText PASSED
+
+TextTest > englishIsNotRomanized PASSED
+
+TextTest > nativeScriptIsNotRomanized PASSED
+
+TextTest > zhConverterLongestMatch PASSED
+
+TextTest > similarity PASSED
+
+TextTest > zhConverterRealDictionary PASSED
+
+> Task :app:processReleaseJavaRes
+> Task :app:mergeReleaseGlobalSynthetics
+> Task :app:mergeReleaseJavaResource
+> Task :app:mergeDexRelease
+
+> Task :app:l8DexDesugarLibRelease
+Info: Proguard configuration rule does not match anything: `-keepclassmembers class j$.util.concurrent.ConcurrentHashMap$TreeBin {
+  int lockState;
+}`
+Info: Proguard configuration rule does not match anything: `-keepclassmembers class j$.util.concurrent.ConcurrentHashMap {
+  int sizeCtl;
+  int transferIndex;
+  long baseCount;
+  int cellsBusy;
+}`
+Info: Proguard configuration rule does not match anything: `-keepclassmembers class j$.util.concurrent.ConcurrentHashMap$CounterCell {
+  long value;
+}`
+Info: Proguard configuration rule does not match anything: `-keepclassmembers class j$.util.IntSummaryStatistics {
+  long count;
+  long sum;
+  int min;
+  int max;
+}`
+Info: Proguard configuration rule does not match anything: `-keepclassmembers class j$.util.LongSummaryStatistics {
+  long count;
+  long sum;
+  long min;
+  long max;
+}`
+Info: Proguard configuration rule does not match anything: `-keepclassmembers class j$.util.DoubleSummaryStatistics {
+  long count;
+  double sum;
+  double min;
+  double max;
+}`
+
+> Task :app:compileReleaseArtProfile
+> Task :app:packageRelease
+> Task :app:createReleaseApkListingFileRedirect
+> Task :app:assembleRelease
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_3-1796557266381.json
+
+BUILD SUCCESSFUL in 57s
+67 actionable tasks: 67 executed

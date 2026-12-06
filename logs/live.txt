@@ -1,0 +1,119 @@
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/8.9/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+> Task :app:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :app:preBuild UP-TO-DATE
+> Task :app:preDebugBuild UP-TO-DATE
+> Task :app:checkDebugAarMetadata UP-TO-DATE
+> Task :app:generateDebugResValues UP-TO-DATE
+> Task :app:mapDebugSourceSetPaths UP-TO-DATE
+> Task :app:generateDebugResources UP-TO-DATE
+> Task :app:mergeDebugResources UP-TO-DATE
+> Task :app:packageDebugResources UP-TO-DATE
+> Task :app:parseDebugLocalResources UP-TO-DATE
+> Task :app:createDebugCompatibleScreenManifests UP-TO-DATE
+> Task :app:extractDeepLinksDebug UP-TO-DATE
+> Task :app:processDebugMainManifest UP-TO-DATE
+> Task :app:processDebugManifest UP-TO-DATE
+> Task :app:processDebugManifestForPackage UP-TO-DATE
+> Task :app:processDebugResources UP-TO-DATE
+> Task :app:compileDebugKotlin UP-TO-DATE
+> Task :app:javaPreCompileDebug UP-TO-DATE
+> Task :app:compileDebugJavaWithJavac NO-SOURCE
+> Task :app:bundleDebugClassesToRuntimeJar UP-TO-DATE
+> Task :app:bundleDebugClassesToCompileJar UP-TO-DATE
+> Task :app:compileDebugUnitTestKotlin UP-TO-DATE
+> Task :app:preDebugUnitTestBuild UP-TO-DATE
+> Task :app:javaPreCompileDebugUnitTest UP-TO-DATE
+> Task :app:compileDebugUnitTestJavaWithJavac NO-SOURCE
+> Task :app:processDebugJavaRes UP-TO-DATE
+> Task :app:processDebugUnitTestJavaRes UP-TO-DATE
+
+> Task :app:testDebugUnitTest
+
+LiveApiTest > sources STANDARD_OUT
+    網易雲 搜尋 0 筆：
+    QQ音樂 失敗：java.io.IOException: HTTP 500
+    LRCLIB 搜尋 15 筆：晴天/周杰倫, 晴天/周杰倫, 晴天/周杰倫
+    LRCLIB 歌詞行數 50
+    Google 翻譯可用：true
+
+LiveApiTest > sources PASSED
+
+LiveApiTest > endToEnd STANDARD_OUT
+    搜尋歌詞：「晴天」/「周杰倫 Jay Chou」 長度 269s
+    QQ音樂 搜尋失敗：HTTP 500
+      候選 1.07 [LRCLIB] 晴天 - 周杰倫 (270s)
+      候選 1.07 [LRCLIB] 晴天 - 周杰倫 (269s)
+      候選 1.07 [LRCLIB] 晴天 - 周杰倫 (271s)
+      候選 1.07 [LRCLIB] 晴天 - 周杰倫 (269s)
+      候選 1.07 [LRCLIB] 晴天 - 周杰倫 (269s)
+      候選 1.07 [LRCLIB] 晴天 - 周杰倫 (269s)
+      品質 6.21 [LRCLIB] 晴天 同步=true 翻譯=false 文字=中文
+      品質 6.21 [LRCLIB] 晴天 同步=true 翻譯=false 文字=中文
+      品質 6.21 [LRCLIB] 晴天 同步=true 翻譯=false 文字=中文
+      品質 6.21 [LRCLIB] 晴天 同步=true 翻譯=false 文字=中文
+      品質 6.21 [LRCLIB] 晴天 同步=true 翻譯=false 文字=中文
+      品質 6.21 [LRCLIB] 晴天 同步=true 翻譯=false 文字=中文
+      品質 6.21 [LRCLIB] 晴天 同步=true 翻譯=false 文字=中文
+      品質 3.15 [LRCLIB] 晴天 同步=false 翻譯=false 文字=中文
+    == 周杰倫 Jay Chou【晴天】Official MV：LRCLIB 同步=true 翻譯=null 行數=50
+    搜尋歌詞：「Never Gonna Give You Up」/「Rick Astley」 長度 213s
+    QQ音樂 搜尋失敗：HTTP 500
+      候選 1.07 [LRCLIB] Never Gonna Give You Up - Rick Astley (214s)
+      候選 1.07 [LRCLIB] Never Gonna Give You Up - Rick Astley (214s)
+      候選 1.07 [LRCLIB] Never Gonna Give You Up - Rick Astley (214s)
+      候選 1.07 [LRCLIB] Never Gonna Give You Up - Rick Astley (214s)
+      候選 1.07 [LRCLIB] Never Gonna Give You Up - Rick Astley (214s)
+      候選 1.07 [LRCLIB] Never Gonna Give You Up - Rick Astley (214s)
+      品質 6.21 [LRCLIB] Never Gonna Give You Up 同步=true 翻譯=false 文字=英文/其他
+      品質 6.21 [LRCLIB] Never Gonna Give You Up 同步=true 翻譯=false 文字=英文/其他
+      品質 6.21 [LRCLIB] Never Gonna Give You Up 同步=true 翻譯=false 文字=英文/其他
+      品質 6.21 [LRCLIB] Never Gonna Give You Up 同步=true 翻譯=false 文字=英文/其他
+      品質 6.21 [LRCLIB] Never Gonna Give You Up 同步=true 翻譯=false 文字=英文/其他
+      品質 6.21 [LRCLIB] Never Gonna Give You Up 同步=true 翻譯=false 文字=英文/其他
+      品質 6.21 [LRCLIB] Never Gonna Give You Up 同步=true 翻譯=false 文字=英文/其他
+      品質 6.21 [LRCLIB] Never Gonna Give You Up 同步=true 翻譯=false 文字=英文/其他
+      使用 Google 翻譯
+    == Rick Astley - Never Gonna Give You Up (Official Video) (4K Remaster)：LRCLIB 同步=true 翻譯=Google 翻譯 行數=58
+    搜尋歌詞：「アイドル」/「YOASOBI」 長度 213s
+    QQ音樂 搜尋失敗：HTTP 500
+      候選 1.07 [LRCLIB] アイドル - YOASOBI (212s)
+      候選 1.07 [LRCLIB] アイドル - YOASOBI (213s)
+      候選 1.07 [LRCLIB] アイドル - YOASOBI (213s)
+      候選 1.07 [LRCLIB] アイドル - YOASOBI (212s)
+      候選 1.07 [LRCLIB] アイドル - YOASOBI (212s)
+      候選 1.07 [LRCLIB] アイドル - YOASOBI (212s)
+      品質 6.21 [LRCLIB] アイドル 同步=true 翻譯=false 文字=日文
+      品質 6.21 [LRCLIB] アイドル 同步=true 翻譯=false 文字=日文
+      品質 6.21 [LRCLIB] アイドル 同步=true 翻譯=false 文字=日文
+      品質 6.21 [LRCLIB] アイドル 同步=true 翻譯=false 文字=日文
+      品質 6.21 [LRCLIB] アイドル 同步=true 翻譯=false 文字=日文
+      品質 6.21 [LRCLIB] アイドル 同步=true 翻譯=false 文字=日文
+      品質 5.76 [LRCLIB] アイドル 同步=true 翻譯=false 文字=日文
+      品質 5.76 [LRCLIB] アイドル 同步=true 翻譯=false 文字=日文
+      使用 Google 翻譯
+    == YOASOBI「アイドル」 Official Music Video：LRCLIB 同步=true 翻譯=Google 翻譯 行數=77
+    搜尋歌詞：「Shape of You」/「Ed Sheeran」 長度 233s
+    QQ音樂 搜尋失敗：HTTP 500
+      候選 1.07 [LRCLIB] Shape of You [Shape of You, 2017] - Ed Sheeran (234s)
+      候選 1.07 [LRCLIB] Shape of You -  (EP Shape of You) - Ed Sheeran (234s)
+      候選 1.07 [LRCLIB] Shape of You - Ed Sheeran (234s)
+      候選 1.07 [LRCLIB] Shape of You - Ed Sheeran (234s)
+      候選 1.07 [LRCLIB] Shape of You - Ed Sheeran (234s)
+      候選 1.07 [LRCLIB] Shape of You - Ed Sheeran (234s)
+      品質 6.21 [LRCLIB] Shape of You [Shape of You, 2017] 同步=true 翻譯=false 文字=英文/其他
+      品質 6.21 [LRCLIB] Shape of You -  (EP Shape of You) 同步=true 翻譯=false 文字=英文/其他
+      品質 6.21 [LRCLIB] Shape of You 同步=true 翻譯=false 文字=英文/其他
+      品質 6.21 [LRCLIB] Shape of You 同步=true 翻譯=false 文字=英文/其他
+      品質 6.21 [LRCLIB] Shape of You 同步=true 翻譯=false 文字=英文/其他
+      品質 6.21 [LRCLIB] Shape of You 同步=true 翻譯=false 文字=英文/其他
+      品質 6.21 [LRCLIB] Shape of You 同步=true 翻譯=false 文字=英文/其他
+      品質 6.21 [LRCLIB] Shape of You 同步=true 翻譯=false 文字=英文/其他
+      使用 Google 翻譯
+    == Shape of You：LRCLIB 同步=true 翻譯=Google 翻譯 行數=92
+
+LiveApiTest > endToEnd PASSED
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_4-1796557323704.json
+
+BUILD SUCCESSFUL in 29s
+22 actionable tasks: 1 executed, 21 up-to-date
