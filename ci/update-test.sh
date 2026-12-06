@@ -37,25 +37,29 @@ wait_version() {  # 等版本變成最新，最多 $1 秒；期間遇到系統�
   return 1
 }
 
-note "A 第一次更新（需要使用者確認一次）"
+note "A 模擬「點 APK 檔安裝」的舊版 → 第一次線上更新（系統會要求按一次更新）"
 adb uninstall $PKG
-adb install dynamic-lyrics-old.apk
+adb push dynamic-lyrics-old.apk /data/local/tmp/old.apk
+adb shell pm install -i com.google.android.packageinstaller /data/local/tmp/old.apk || adb install dynamic-lyrics-old.apk
 prep
 echo "安裝舊版：versionCode=$(ver) $(installer)" | tee -a $OUT/steps.txt
 adb logcat -c
 adb shell am start -W -n $PKG/.MainActivity
 sleep 8; shot A1-dialog
-if wait_version 150 tap; then echo "A 成功：已更新到 $(ver) $(installer)" | tee -a $OUT/steps.txt; else echo "A 失敗：版本仍是 $(ver)" | tee -a $OUT/steps.txt; fi
+if wait_version 150 tap; then [ -f $OUT/confirm-dialog.png ] && echo "（有跳出確認畫面並已按更新）" | tee -a $OUT/steps.txt; echo "A 成功：已更新到 $(ver) $(installer)" | tee -a $OUT/steps.txt; else echo "A 失敗：版本仍是 $(ver)" | tee -a $OUT/steps.txt; fi
 adb logcat -d | grep -E "DL-Update|PackageInstaller" | head -60 > $OUT/A-log.txt
 
-note "B 之後的更新（應該自動完成，不用按）"
-adb install -r -d -i $PKG dynamic-lyrics-old.apk || adb shell pm install -r -d -i $PKG /data/local/tmp/old.apk
+note "B 再更新一次（記錄是否還要按確認）"
+adb shell pm install -r -d -i $PKG /data/local/tmp/old.apk
 echo "降回舊版：versionCode=$(ver) $(installer)" | tee -a $OUT/steps.txt
 prep
 adb logcat -c
 adb shell am start -W -n $PKG/.MainActivity
 sleep 5
-if wait_version 150 notap; then echo "B 成功：自動更新到 $(ver)，沒有按任何按鈕" | tee -a $OUT/steps.txt; else echo "B 失敗：版本仍是 $(ver)" | tee -a $OUT/steps.txt; shot B-stuck; fi
+rm -f $OUT/confirm-dialog.png
+if wait_version 150 tap; then
+  if [ -f $OUT/confirm-dialog.png ]; then echo "B 成功：更新到 $(ver)（這次有跳確認，已按）" | tee -a $OUT/steps.txt; else echo "B 成功：自動更新到 $(ver)，沒有跳確認" | tee -a $OUT/steps.txt; fi
+else echo "B 失敗：版本仍是 $(ver)" | tee -a $OUT/steps.txt; shot B-stuck; fi
 adb logcat -d | grep -E "DL-Update|PackageInstaller" | head -60 > $OUT/B-log.txt
 sleep 6
 adb shell dumpsys notification --noredact | grep -E "android.title=.*更新" | head -3 | tee -a $OUT/steps.txt

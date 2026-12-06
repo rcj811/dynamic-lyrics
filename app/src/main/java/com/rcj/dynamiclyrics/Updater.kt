@@ -89,6 +89,9 @@ object Updater {
         app = context.applicationContext
         createChannel()
         cleanupOld()
+        app.getSharedPreferences("app", Context.MODE_PRIVATE).let { sp ->
+            if (sp.getLong("lastBuild", 0) == 0L) sp.edit().putLong("lastBuild", currentBuild(app)).apply()
+        }
         loop = scope.launch {
             while (isActive) {
                 if (Prefs.settings.value.autoUpdate) checkAndDownload(auto = true)
@@ -341,7 +344,12 @@ object Updater {
         app = context.applicationContext
         createChannel()
         cleanupOld()
-        notifyUser(Release(currentBuild(context).toInt(), "", ""), "雲朵詞已更新到 ${currentVersion(context)}", "點這裡查看")
+        // 只有版本變新才通知（降版重裝不通知）
+        val sp = context.getSharedPreferences("app", Context.MODE_PRIVATE)
+        val cur = currentBuild(context)
+        val last = sp.getLong("lastBuild", 0)
+        sp.edit().putLong("lastBuild", cur).apply()
+        if (cur > last) notifyUser(Release(cur.toInt(), "", ""), "雲朵詞已更新到 ${currentVersion(context)}", "點這裡查看")
     }
 }
 
