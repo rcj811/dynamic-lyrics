@@ -128,7 +128,8 @@ public static class FontManager
             {
                 var dest = Path.Combine(FontsDir, d.Files[i]);
                 if (File.Exists(dest) && new FileInfo(dest).Length > 50_000) continue;
-                var part = dest + ".part";
+                // 暫存檔要保留 .ttf 副檔名，Windows 字型檢查才認得；放在另一個資料夾以免被當成正式字型
+                var part = Path.Combine(Paths.Ensure("fonts-tmp"), d.Files[i]);
                 using (var req = new HttpRequestMessage(HttpMethod.Get, d.BaseUrl + d.Files[i]))
                 {
                     req.Headers.TryAddWithoutValidation("User-Agent", "CloudLyrics-Windows");
