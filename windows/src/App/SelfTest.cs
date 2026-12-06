@@ -166,8 +166,8 @@ public static class SelfTest
         Settings.Update(s => s.FloatLocked = true);
         fw.ApplySettings(); fw.SetLine(LyricsEngine.Info());
         var badge = new UnlockBadge();
-        badge.PlaceNear(fw.LyricsRectOnScreen(), new Rect(fw.Left, fw.Top, fw.ActualWidth, fw.ActualHeight));
         badge.Show();
+        badge.PlaceNear(fw.LyricsRectOnScreen(), new Rect(fw.Left, fw.Top, fw.ActualWidth, fw.ActualHeight));
         await Pump(300);
         var bh = new WindowInteropHelper(badge).Handle;
         Ok((GetWindowLong(bh, -20) & 0x20) == 0, "解鎖小圖示本身可以點（不穿透）");

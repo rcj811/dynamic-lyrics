@@ -51,7 +51,8 @@ public sealed class UnlockBadge : Window
     /// <summary>放在歌詞文字右邊、垂直置中。</summary>
     public void PlaceNear(Rect lyrics, Rect window)
     {
-        double x = Math.Min(lyrics.Right + 10, window.Right - Width);
+        // 歌詞很長時可以放到歌詞框外面，不要壓到字；但不能超出螢幕
+        double x = Math.Min(lyrics.Right + 10, SystemParameters.VirtualScreenLeft + SystemParameters.VirtualScreenWidth - Width);
         double y = lyrics.Top + (lyrics.Height - Height) / 2;
         if (Math.Abs(Left - x) > 0.5) Left = x;
         if (Math.Abs(Top - y) > 0.5) Top = y;

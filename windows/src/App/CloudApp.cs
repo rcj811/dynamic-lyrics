@@ -112,8 +112,8 @@ public sealed class CloudApp : Application
             if (wantBadge)
             {
                 badge ??= new UnlockBadge();
+                if (!badge.IsVisible) badge.Show();   // 先顯示再定位，否則 Windows 會套用預設位置
                 badge.PlaceNear(floating.LyricsRectOnScreen(), new Rect(floating.Left, floating.Top, floating.ActualWidth, floating.ActualHeight));
-                if (!badge.IsVisible) badge.Show();
                 if (++badgeTick % 40 == 0) badge.Topmost = true;
             }
             else if (badge?.IsVisible == true) badge.Hide();
