@@ -96,10 +96,19 @@ jobs:
           cp app/build/outputs/apk/release/app-release.apk "dynamic-lyrics-${{ github.run_number }}.apk"
           cp app/build/outputs/apk/release/app-release.apk dynamic-lyrics.apk
 
+      - name: 另外編一個「舊版」給線上更新測試用（不發布）
+        run: |
+          GITHUB_RUN_NUMBER=1 gradle :app:assembleRelease --no-daemon -q
+          cp app/build/outputs/apk/release/app-release.apk dynamic-lyrics-old.apk
+          echo ${{ github.run_number }} > expected-build.txt
+
       - uses: actions/upload-artifact@v4
         with:
           name: dynamic-lyrics-apk
-          path: dynamic-lyrics-${{ github.run_number }}.apk
+          path: |
+            dynamic-lyrics-${{ github.run_number }}.apk
+            dynamic-lyrics-old.apk
+            expected-build.txt
 
       - name: 發布到 Releases（手機可直接下載）
         uses: softprops/action-gh-release@v2
@@ -125,7 +134,7 @@ jobs:
           name: dynamic-lyrics-apk
       - name: 準備
         run: |
-          mv dynamic-lyrics-*.apk dynamic-lyrics.apk
+          mv dynamic-lyrics-[0-9]*.apk dynamic-lyrics.apk
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
@@ -138,7 +147,7 @@ jobs:
           ram-size: 3072M
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
-          script: bash ci/smoke.sh
+          script: bash ci/smoke.sh; bash ci/update-test.sh
       - name: 上傳實測紀錄到 ci-logs
         if: always()
         run: |

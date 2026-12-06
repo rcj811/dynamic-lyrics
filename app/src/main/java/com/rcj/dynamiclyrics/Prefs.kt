@@ -14,6 +14,7 @@ data class AppSettings(
     val wakeShow: Boolean = false,     // 點亮螢幕直接顯示全螢幕歌詞
     val translation: Boolean = true,
     val lyricFont: Int = 26,           // 全螢幕歌詞字體
+    val autoUpdate: Boolean = true,    // 線上自動更新
 )
 
 object Prefs {
@@ -35,6 +36,7 @@ object Prefs {
         wakeShow = sp.getBoolean("wakeShow", false),
         translation = sp.getBoolean("translation", true),
         lyricFont = sp.getInt("lyricFont", 26),
+        autoUpdate = sp.getBoolean("autoUpdate", true),
     )
 
     fun update(f: (AppSettings) -> AppSettings) {
@@ -49,6 +51,7 @@ object Prefs {
             .putBoolean("wakeShow", n.wakeShow)
             .putBoolean("translation", n.translation)
             .putInt("lyricFont", n.lyricFont)
+            .putBoolean("autoUpdate", n.autoUpdate)
             .apply()
     }
 

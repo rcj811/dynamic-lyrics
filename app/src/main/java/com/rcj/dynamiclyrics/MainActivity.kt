@@ -13,12 +13,14 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.systemBarsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
@@ -29,6 +31,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -58,7 +61,8 @@ class MainActivity : ComponentActivity(), PlayActions {
     private var tab by mutableIntStateOf(0)
     private var lockMode by mutableStateOf(false)
     private var resumeCount by mutableIntStateOf(0)
-    private var update by mutableStateOf<Updater.Release?>(null)
+    /** 使用者按「稍後」的版本，這次開啟不再跳出 */
+    private var dismissedBuild by mutableIntStateOf(-1)
     private var crash by mutableStateOf<String?>(null)
     private var onboarding by mutableStateOf(false)
 
@@ -82,9 +86,6 @@ class MainActivity : ComponentActivity(), PlayActions {
             }
         }
         handleIntent(intent)
-        lifecycleScope.launch {
-            update = withContext(Dispatchers.IO) { Updater.checkNewer(this@MainActivity) }
-        }
     }
 
     override fun onStart() {
@@ -253,10 +254,12 @@ class MainActivity : ComponentActivity(), PlayActions {
     }
 
     private fun manualUpdate() {
-        lifecycleScope.launch {
-            val r = withContext(Dispatchers.IO) { Updater.checkNewer(this@MainActivity) }
-            if (r == null) toast("已是最新版 ${Updater.currentVersion(this@MainActivity)}") else update = r
+        dismissedBuild = -1
+        if (Updater.state.value is Updater.State.Ready && !Updater.ensureInstallPermission(this)) {
+            toast("請允許「安裝未知應用程式」，回來後再按一次")
+            return
         }
+        Updater.installNow()
     }
 
     @Composable
@@ -269,22 +272,49 @@ class MainActivity : ComponentActivity(), PlayActions {
                 text = { Text(text.take(1500), fontSize = 11.sp, modifier = Modifier.verticalScroll(rememberScrollState())) },
             )
         }
-        update?.let { r ->
+        val us by Updater.state.collectAsState()
+        val ur = when (val x = us) {
+            is Updater.State.Available -> x.r
+            is Updater.State.Downloading -> x.r
+            is Updater.State.Ready -> x.r
+            is Updater.State.Installing -> x.r
+            is Updater.State.Failed -> x.r
+            else -> null
+        }
+        val showUpdate = ur != null && ur.build != dismissedBuild && crash == null
+        if (showUpdate && ur != null) {
             AlertDialog(
-                onDismissRequest = { update = null },
+                onDismissRequest = { dismissedBuild = ur.build },
                 confirmButton = {
-                    TextButton(onClick = {
-                        update = null
-                        if (Updater.ensureInstallPermission(this)) Updater.downloadAndInstall(this, r)
-                        else toast("請允許安裝後再按一次更新")
-                    }) { Text("更新") }
+                    when (us) {
+                        is Updater.State.Ready, is Updater.State.Failed -> TextButton(onClick = { manualUpdate() }) { Text(if (us is Updater.State.Failed) "重試" else "立即更新") }
+                        else -> {}
+                    }
                 },
-                dismissButton = { TextButton(onClick = { update = null }) { Text("稍後") } },
-                title = { Text("有新版本 ${r.version}") },
-                text = { Text(r.notes.ifBlank { "修正與改進" }, modifier = Modifier.verticalScroll(rememberScrollState())) },
+                dismissButton = { TextButton(onClick = { dismissedBuild = ur.build }) { Text("稍後") } },
+                title = { Text("新版本 ${ur.version}") },
+                text = {
+                    Column(Modifier.verticalScroll(rememberScrollState())) {
+                        when (val x = us) {
+                            is Updater.State.Available -> Text("準備下載…")
+                            is Updater.State.Downloading -> {
+                                Text("下載中 ${x.percent}%")
+                                LinearProgressIndicator(progress = { x.percent / 100f }, modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp))
+                            }
+                            is Updater.State.Ready -> Text(
+                                if (NowPlaying.state.value.playing) "已下載完成。正在播歌，暫停或停止播放後會自動更新；也可以現在更新。"
+                                else "已下載完成，即將自動更新。"
+                            )
+                            is Updater.State.Installing -> Text("安裝中…（第一次更新需要在系統畫面按「更新」，之後就會自動完成）")
+                            is Updater.State.Failed -> Text(x.message, color = Color(0xFFFF8A80))
+                            else -> {}
+                        }
+                        if (ur.notes.isNotBlank()) Text("\n" + ur.notes, fontSize = 13.sp)
+                    }
+                },
             )
         }
-        if (onboarding && crash == null && update == null) {
+        if (onboarding && crash == null && !showUpdate) {
             fun done() {
                 onboarding = false
                 getSharedPreferences("app", MODE_PRIVATE).edit().putBoolean("onboarded", true).apply()

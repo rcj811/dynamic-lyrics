@@ -94,8 +94,23 @@ fun SettingsScreen(refresh: Int, requestNotify: () -> Unit, onCheckUpdate: () ->
 
         Header("關於")
         Text("雲朵詞 ${Updater.currentVersion(c)}", color = Color.White)
+        val us by Updater.state.collectAsState()
+        Text(
+            when (val x = us) {
+                is Updater.State.Checking -> "檢查更新中…"
+                is Updater.State.UpToDate -> "已是最新版"
+                is Updater.State.Available -> "發現新版 ${x.r.version}"
+                is Updater.State.Downloading -> "下載 ${x.r.version} 中 ${x.percent}%"
+                is Updater.State.Ready -> "${x.r.version} 已下載，停止播歌後自動更新"
+                is Updater.State.Installing -> "安裝 ${x.r.version} 中…"
+                is Updater.State.Failed -> x.message
+                else -> ""
+            },
+            color = Gold, fontSize = 13.sp,
+        )
+        Toggle("自動線上更新", "背景自動檢查並下載新版，沒在播歌時自動安裝（第一次需確認一次）", s.autoUpdate) { v -> Prefs.update { it.copy(autoUpdate = v) } }
         Text("歌詞來源：網易雲音樂、QQ 音樂、LRCLIB；簡繁轉換字典：zhconv（GPLv2）", color = Color(0x99FFFFFF), fontSize = 12.sp)
-        OutlinedButton(onClick = onCheckUpdate, modifier = Modifier.padding(top = 8.dp)) { Text("檢查更新", color = Gold) }
+        OutlinedButton(onClick = onCheckUpdate, modifier = Modifier.padding(top = 8.dp)) { Text(if (us is Updater.State.Ready) "立即更新" else "檢查更新", color = Gold) }
         Spacer(Modifier.height(40.dp))
     }
 }

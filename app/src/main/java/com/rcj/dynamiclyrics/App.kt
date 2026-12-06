@@ -19,6 +19,7 @@ class App : Application() {
         Prefs.init(this)
         LyricsEngine.init(this)
         Displays.ensureStarted(this)
+        Updater.start(this)
     }
 
     private fun installCrashCatcher() {
