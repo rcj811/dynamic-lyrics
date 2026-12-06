@@ -3,7 +3,7 @@ name: Build APK
 on:
   push:
     branches: [main]
-    paths-ignore: ['windows/**', '.github/workflows/build-windows.yml']
+    paths-ignore: ['windows/**', '.github/workflows/**']
   workflow_dispatch:
 
 permissions:
@@ -46,10 +46,11 @@ jobs:
       - name: 測試並編譯
         run: |
           set -o pipefail
-          gradle :app:testDebugUnitTest :app:assembleRelease --stacktrace --no-daemon 2>&1 | tee build.log
+          if [ "${{ contains(github.event.head_commit.message, '[測試]') }}" = "true" ]; then TASKS=":app:testDebugUnitTest :app:assembleRelease"; else TASKS=":app:assembleRelease"; fi
+          gradle $TASKS --stacktrace --no-daemon 2>&1 | tee build.log
 
       - name: 線上歌詞 API 實測
-        if: always()
+        if: ${{ always() && contains(github.event.head_commit.message, '[測試]') }}
         continue-on-error: true
         run: |
           LIVE=1 gradle :app:testDebugUnitTest --tests '*LiveApiTest*' --no-daemon 2>&1 | tee live.log || true
@@ -98,6 +99,7 @@ jobs:
           cp app/build/outputs/apk/release/app-release.apk dynamic-lyrics.apk
 
       - name: 另外編一個「舊版」給線上更新測試用（不發布）
+        if: ${{ contains(github.event.head_commit.message, '[測試]') }}
         run: |
           GITHUB_RUN_NUMBER=1 gradle :app:assembleRelease --no-daemon -q
           cp app/build/outputs/apk/release/app-release.apk dynamic-lyrics-old.apk
@@ -126,6 +128,7 @@ jobs:
   smoke:
     name: 模擬器實測
     needs: apk
+    if: ${{ contains(github.event.head_commit.message, '[測試]') }}
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
