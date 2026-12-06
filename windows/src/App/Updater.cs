@@ -75,6 +75,30 @@ public static class Updater
 
     public static Release? CheckNewer()
     {
+        try { return CheckApi(); }
+        catch (Exception e)
+        {
+            // GitHub API 有查詢次數限制；查不到就改讀發布清單 feed
+            Log.I("GitHub API 失敗，改用 releases.atom：" + e.Message);
+            return CheckAtom();
+        }
+    }
+
+    static Release? CheckAtom()
+    {
+        using var req = new HttpRequestMessage(HttpMethod.Get, $"https://github.com/{Repo}/releases.atom");
+        req.Headers.TryAddWithoutValidation("User-Agent", "CloudLyrics-Windows");
+        using var resp = Http.Client.Send(req);
+        if (!resp.IsSuccessStatusCode) throw new IOException($"GitHub feed HTTP {(int)resp.StatusCode}");
+        var xml = resp.Content.ReadAsStringAsync().GetAwaiter().GetResult();
+        var best = System.Text.RegularExpressions.Regex.Matches(xml, @"/releases/tag/win-build-(\d+)")
+            .Select(m => int.Parse(m.Groups[1].Value)).DefaultIfEmpty(0).Max();
+        if (best <= CurrentBuild) return null;
+        return new Release(best, $"https://github.com/{Repo}/releases/download/win-build-{best}/{Asset}", "");
+    }
+
+    static Release? CheckApi()
+    {
         using var req = new HttpRequestMessage(HttpMethod.Get, $"https://api.github.com/repos/{Repo}/releases?per_page=30");
         req.Headers.TryAddWithoutValidation("User-Agent", "CloudLyrics-Windows");
         req.Headers.TryAddWithoutValidation("Accept", "application/vnd.github+json");

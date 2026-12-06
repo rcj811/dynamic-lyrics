@@ -95,7 +95,7 @@ jobs:
           Start-Sleep 8
           $procs = Get-Process CloudLyrics -ErrorAction SilentlyContinue
           Write-Host "更新後執行中的雲朵詞：$($procs.Count) 個"
-          Get-Content "$env:LOCALAPPDATA\CloudLyrics\app.log" -Encoding utf8 -ErrorAction SilentlyContinue | Select-String "更新|換成" | Select-Object -Last 15
+          Get-Content "$env:LOCALAPPDATA\CloudLyrics\app.log" -Encoding utf8 -ErrorAction SilentlyContinue | Tee-Object -FilePath update-app.log | Select-Object -Last 30
           $procs | Stop-Process -Force -ErrorAction SilentlyContinue
           if ($ok) { "線上更新成功：build $before → ${{ github.run_number }}，更新後程式有自動重新開啟：$($procs.Count -gt 0)" | Tee-Object -FilePath update.txt }
           else { "線上更新失敗：版本仍是 $b" | Tee-Object -FilePath update.txt; exit 1 }
@@ -105,7 +105,7 @@ jobs:
         run: |
           mkdir -p /tmp/w
           cp "$RUNNER_TEMP"/selftest/*.png "$RUNNER_TEMP"/selftest/smoketest.log /tmp/w/ 2>/dev/null || true
-          cp test.log live.log update.txt /tmp/w/ 2>/dev/null || true
+          cp test.log live.log update.txt update-app.log /tmp/w/ 2>/dev/null || true
           grep -E "error|Error|錯誤" build.log | head -80 > /tmp/w/build-errors.txt 2>/dev/null || true
           echo "run=${{ github.run_number }} status=${{ job.status }}" > /tmp/w/status.txt
           git config user.name ci-bot; git config user.email ci-bot@users.noreply.github.com

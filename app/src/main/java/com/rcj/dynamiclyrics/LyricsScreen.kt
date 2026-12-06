@@ -307,7 +307,7 @@ private fun LyricsPicker(track: Track, onDismiss: () -> Unit) {
                             Text("${r.s.c.artist} · ${r.s.c.source} · ${d / 60}:${"%02d".format(d % 60)}", fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
                             val tags = listOfNotNull(
                                 if (l.synced) "同步" else "無時間軸",
-                                r.script.takeIf { it.isNotEmpty() },
+                                r.script.takeIf { it.isNotEmpty() && !r.romanized },
                                 if (l.hasTranslation) "附中文翻譯" else null,
                                 if (r.romanized) "⚠ 羅馬拼音" else null,
                             ).joinToString("｜")

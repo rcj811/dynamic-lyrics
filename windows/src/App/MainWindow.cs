@@ -558,7 +558,7 @@ public sealed class LyricsPicker : Window
             var panel = new StackPanel { Margin = new Thickness(4, 8, 4, 8) };
             panel.Children.Add(Ui.T(p.S.C.Title, 15, bold: true, wrap: false));
             panel.Children.Add(Ui.T($"{p.S.C.Artist} · {p.S.C.Source} · {Ui.Dur(p.S.C.DurationMs)} · 符合 {Math.Clamp(p.S.Score / 1.07, 0, 1):P0}", 12, Ui.Dim, wrap: false));
-            var tags = new List<string> { l.Synced ? "同步" : "無時間軸", p.Script };
+            var tags = new List<string> { l.Synced ? "同步" : "無時間軸", p.Romanized ? "" : p.Script };
             if (l.HasTranslation) tags.Add("附中文翻譯");
             if (p.Romanized) tags.Add("⚠ 羅馬拼音");
             panel.Children.Add(Ui.T(string.Join("｜", tags.Where(x => x.Length > 0)), 12,
