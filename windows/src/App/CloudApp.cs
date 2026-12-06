@@ -72,6 +72,9 @@ public sealed class CloudApp : Application
         Settings.Changed += () => Dispatcher.InvokeAsync(() => floating?.ApplySettings());
         Updater.StatusChanged += () => Dispatcher.InvokeAsync(() => { if (main != null) main.UpdateStatus.Text = Updater.Status; });
 
+        foreach (var f in new[] { Settings.Current.EnglishFont, Settings.Current.ChineseFont })
+            if (FontManager.Missing(f) != null && f != FontManager.Kai)
+                _ = FontManager.EnsureAsync(f).ContinueWith(t => { if (t.Result == null) Dispatcher.InvokeAsync(() => Settings.Save()); });
         SetupTray();
         RegisterHotkeys();
         Updater.Start(Dispatcher);

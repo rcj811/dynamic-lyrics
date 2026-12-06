@@ -42,7 +42,9 @@ public sealed class Settings
     public bool FloatEnabled { get; set; } = true;
     public bool FloatLocked { get; set; } = false;
     public bool FloatTranslation { get; set; } = true;
-    public string FontFamily { get; set; } = "Microsoft JhengHei UI";
+    public string FontFamily { get; set; } = "Microsoft JhengHei UI";   // 舊版設定（只用來轉移）
+    public string EnglishFont { get; set; } = "Calibri";
+    public string ChineseFont { get; set; } = "";
     public double FontSize { get; set; } = 34;
     public string BaseColor { get; set; } = "#FFFFFFFF";
     public string HighlightColor { get; set; } = "#FFFFD54F";
@@ -77,6 +79,8 @@ public sealed class Settings
     {
         try { if (File.Exists(FilePath)) Current = JsonSerializer.Deserialize<Settings>(File.ReadAllText(FilePath)) ?? new(); }
         catch { Current = new(); }
+        if (string.IsNullOrWhiteSpace(Current.ChineseFont)) Current.ChineseFont = string.IsNullOrWhiteSpace(Current.FontFamily) ? "Microsoft JhengHei UI" : Current.FontFamily;
+        if (string.IsNullOrWhiteSpace(Current.EnglishFont)) Current.EnglishFont = "Calibri";
     }
 
     public static void Save(bool notify = true)

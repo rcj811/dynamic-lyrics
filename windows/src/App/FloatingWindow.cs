@@ -136,7 +136,7 @@ public sealed class FloatingWindow : Window
     public void ApplySettings()
     {
         var s = Settings.Current;
-        var family = new FontFamily(s.FontFamily + ", Microsoft JhengHei UI, Segoe UI");
+        var family = FontManager.Build(s.EnglishFont, s.ChineseFont);
         foreach (var t in new[] { baseText, hiText }) { t.FontFamily = family; t.FontSize = s.FontSize; }
         baseText.Foreground = BrushOf(s.BaseColor, "#FFFFFFFF");
         hiText.Foreground = BrushOf(s.HighlightColor, "#FFFFD54F");

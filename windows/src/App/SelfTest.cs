@@ -151,6 +151,32 @@ public static class SelfTest
         Settings.Update(s => s.ToolbarOnTop = false);
         fw.ApplySettings();
 
+        // 3c. 中英文字體分開、下載芫荽體與 Carlito、標楷體
+        var e1 = await FontManager.EnsureAsync(FontManager.Iansui);
+        Ok(e1 == null && FontManager.IansuiReady, "下載芫荽體" + (e1 == null ? "" : "：" + e1));
+        var e2 = await FontManager.DownloadCarlitoForTest();
+        Ok(e2 == null && FontManager.CarlitoReady, "下載 Carlito（Calibri 的替代字型）" + (e2 == null ? "" : "：" + e2));
+        W($"這台電腦有 Calibri：{FontManager.CalibriInstalled}，有標楷體：{FontManager.KaiReady}");
+        Settings.Update(s => { s.EnglishFont = FontManager.Calibri; s.ChineseFont = FontManager.Iansui; s.FontSize = 40; s.HighlightColor = "#FFFFD54F"; });
+        fw.ApplySettings(); fw.SetLine(LyricsEngine.Info());
+        await Pump(400);
+        Snap((FrameworkElement)fw.Content, "2d-font-calibri-iansui", true);
+        if (FontManager.KaiReady)
+        {
+            Settings.Update(s => s.ChineseFont = FontManager.Kai);
+            fw.ApplySettings(); fw.SetLine(LyricsEngine.Info());
+            await Pump(400);
+            Snap((FrameworkElement)fw.Content, "2e-font-calibri-kai", true);
+        }
+        else W("（這台電腦沒有標楷體，略過標楷體截圖）");
+        var fam = FontManager.Build(FontManager.Calibri, FontManager.Iansui);
+        var tf = new Typeface(fam, FontStyles.Normal, FontWeights.Normal, FontStretches.Normal);
+        var gtOk = tf.TryGetGlyphTypeface(out var gt0);
+        W($"組合字型：{fam.Source}");
+        Ok(fam.Source.Contains("Iansui"), "中文字體使用下載的芫荽體");
+        Settings.Update(s => { s.EnglishFont = "Calibri"; s.ChineseFont = "Microsoft JhengHei UI"; });
+        fw.ApplySettings();
+
         // 4. 鎖定後滑鼠穿透
         Settings.Update(s => s.FloatLocked = true);
         fw.ApplySettings();

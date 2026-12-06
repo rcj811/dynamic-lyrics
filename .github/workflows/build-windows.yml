@@ -51,6 +51,13 @@ jobs:
           pub 0 out-old
           ls -la out out-old
 
+      - name: 安裝標楷體（Windows 繁體中文補充字型，測試用）
+        continue-on-error: true
+        timeout-minutes: 12
+        shell: pwsh
+        run: |
+          if (Test-Path "$env:WINDIR\Fonts\kaiu.ttf") { "已有標楷體" } else { Add-WindowsCapability -Online -Name 'Language.Fonts.Hant~~~und-HANT~0.0.1.0' | Out-String; "安裝後有標楷體：$(Test-Path "$env:WINDIR\Fonts\kaiu.ttf")" }
+
       - name: 自我測試（畫面截圖、鎖定穿透、Spotify 回傳、媒體偵測）
         shell: pwsh
         run: |

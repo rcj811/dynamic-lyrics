@@ -200,11 +200,13 @@ public sealed class MainWindow : Window
         shownIndex = -2;
         if (l == null) return;
         var size = Settings.Current.MainFontSize;
+        var lyricFont = FontManager.Build(Settings.Current.EnglishFont, Settings.Current.ChineseFont);
         foreach (var line in l.Lines)
         {
             var p = new StackPanel { Margin = new Thickness(0, 8, 0, 8), Cursor = Cursors.Hand };
             var baseT = Ui.T(string.IsNullOrWhiteSpace(line.Text) ? "♪ ♪ ♪" : line.Text, size, Ui.Dim, wrap: false);
             var hiT = Ui.T(baseT.Text, size, Ui.Gold, true, wrap: false);
+            baseT.FontFamily = hiT.FontFamily = lyricFont;
             baseT.HorizontalAlignment = hiT.HorizontalAlignment = HorizontalAlignment.Center;
             var clip = new RectangleGeometry(new Rect(0, 0, 0, 0));
             hiT.Clip = clip;
@@ -217,6 +219,7 @@ public sealed class MainWindow : Window
             if (!string.IsNullOrWhiteSpace(line.Translation))
             {
                 tr = Ui.T(line.Translation!, size * 0.68, Ui.Faint);
+                tr.FontFamily = lyricFont;
                 tr.HorizontalAlignment = HorizontalAlignment.Center;
                 tr.TextAlignment = TextAlignment.Center;
                 p.Children.Add(tr);
@@ -257,7 +260,7 @@ public sealed class MainWindow : Window
         progress.Value = t.DurationMs > 0 ? Math.Clamp((double)ps.PositionNow() / t.DurationMs, 0, 1) : 0;
 
         var fl = LyricsEngine.Status == LyricsStatus.Found && LyricsEngine.Track?.Key == t.Key ? l : null;
-        var key = fl == null ? "" : t.Key + "|" + fl.Source + "|" + fl.Lines.Count + "|" + fl.TranslationSource + "|" + Settings.Current.MainFontSize;
+        var key = fl == null ? "" : t.Key + "|" + fl.Source + "|" + fl.Lines.Count + "|" + fl.TranslationSource + "|" + Settings.Current.MainFontSize + "|" + Settings.Current.EnglishFont + "|" + Settings.Current.ChineseFont + "|" + FontManager.IansuiReady + FontManager.CarlitoReady;
         if (key != shownKey) { RebuildLines(fl); shownKey = key; }
         foreach (var v in lineViews) if (v.tr != null) v.tr.Visibility = Settings.Current.Translation ? Visibility.Visible : Visibility.Collapsed;
 
@@ -418,12 +421,12 @@ public sealed class MainWindow : Window
         p.Children.Add(Ui.Check("暫停播放時自動隱藏", s.HideWhenPaused, v => Settings.Update(x => x.HideWhenPaused = v)));
         p.Children.Add(Ui.Check("文字陰影（任何背景都看得清楚）", s.Shadow, v => Settings.Update(x => x.Shadow = v)));
 
-        var fonts = Fonts.SystemFontFamilies
-            .Select(f => f.FamilyNames.TryGetValue(System.Windows.Markup.XmlLanguage.GetLanguage("zh-tw"), out var zh) ? zh : f.Source)
-            .Distinct().OrderBy(x => x).ToList();
-        var fontBox = new ComboBox { ItemsSource = fonts, SelectedItem = fonts.Contains(s.FontFamily) ? s.FontFamily : null, Width = 320, Margin = new Thickness(4), IsEditable = true, Text = s.FontFamily };
-        fontBox.SelectionChanged += (_, _) => { if (fontBox.SelectedItem is string f) Settings.Update(x => x.FontFamily = f); };
-        p.Children.Add(Ui.Row(Ui.T("字型：", 14, wrap: false), fontBox));
+        p.Children.Add(FontRow("英文字體", FontManager.EnglishChoices(), s.EnglishFont, f => Settings.Update(x => x.EnglishFont = f)));
+        p.Children.Add(FontRow("中文字體", FontManager.ChineseChoices(), s.ChineseFont, f => Settings.Update(x => x.ChineseFont = f)));
+        var preview = Ui.T("預覽：雲朵在螢幕上飄著 Clouds float 123", 26, wrap: false);
+        preview.FontFamily = FontManager.Build(s.EnglishFont, s.ChineseFont);
+        preview.Margin = new Thickness(8, 4, 4, 8);
+        p.Children.Add(preview);
         p.Children.Add(Ui.SliderRow("字體大小", 14, 96, s.FontSize, v => Settings.Update(x => x.FontSize = Math.Round(v))));
         p.Children.Add(Ui.SliderRow("寬度", 300, Math.Max(800, SystemParameters.VirtualScreenWidth), s.FloatWidth, v => Settings.Update(x => x.FloatWidth = Math.Round(v))));
         p.Children.Add(Ui.SliderRow("背景不透明度", 0, 1, s.BackgroundOpacity, v => Settings.Update(x => x.BackgroundOpacity = Math.Round(v, 2)), "0.00"));
@@ -473,6 +476,45 @@ public sealed class MainWindow : Window
         p.Children.Add(Ui.B("檢查更新 / 立即更新", () => Updater.CheckNow(manual: true)));
         p.Children.Add(Ui.T("快捷鍵：Ctrl+Alt+L 鎖定 / 解鎖浮動歌詞，Ctrl+Alt+H 顯示 / 隱藏浮動歌詞", 13, Ui.Dim));
         p.Children.Add(Ui.T("歌詞來源：網易雲音樂、QQ 音樂、LRCLIB；簡繁轉換字典：zhconv（GPLv2）", 12, Ui.Faint));
+    }
+
+    /// <summary>字體選擇列：缺字型時顯示下載 / 安裝按鈕與進度。</summary>
+    FrameworkElement FontRow(string label, List<string> choices, string current, Action<string> set)
+    {
+        current = FontManager.DisplayOf(current);
+        var box = new ComboBox { ItemsSource = choices, SelectedItem = choices.Contains(current) ? current : null, Width = 300, Margin = new Thickness(4), Text = current };
+        var status = Ui.T("", 13, Ui.Gold, wrap: false);
+        var get = Ui.B("下載 / 安裝", () => { }, Ui.Gold, Brushes.Black);
+        get.Visibility = Visibility.Collapsed;
+        void Refresh(string name)
+        {
+            var miss = FontManager.Missing(name);
+            status.Text = miss ?? "";
+            get.Content = name == FontManager.Kai ? "安裝標楷體（需系統管理員）" : name == FontManager.Calibri ? "下載 Carlito（外觀同 Calibri）" : "下載芫荽體";
+            get.Visibility = miss == null ? Visibility.Collapsed : Visibility.Visible;
+        }
+        async void Ensure(string name)
+        {
+            get.IsEnabled = false;
+            status.Text = name == FontManager.Kai ? "正在安裝 Windows 繁體中文補充字型，可能需要幾分鐘…" : "下載中…";
+            var err = await FontManager.EnsureAsync(name, new Progress<int>(pct => status.Text = $"下載中 {pct}%"));
+            get.IsEnabled = true;
+            if (err != null) { status.Text = err; return; }
+            status.Text = "完成！";
+            set(name);
+            RefreshSettingsPage();
+        }
+        get.Click += (_, _) => { if (box.SelectedItem is string f) Ensure(f); };
+        box.SelectionChanged += (_, _) =>
+        {
+            if (box.SelectedItem is not string f) return;
+            set(f);
+            Refresh(f);
+            // 芫荽、Carlito 是免費開源字型：選了就直接下載；標楷體要系統管理員權限，等使用者按按鈕
+            if (FontManager.Missing(f) != null && f != FontManager.Kai) Ensure(f);
+        };
+        Refresh(current);
+        return Ui.Row(Ui.T(label + "：", 14, wrap: false), box, get, status);
     }
 
     static readonly string[] Presets = { "#FFFFFFFF", "#FFFFD54F", "#FFFF7EA6", "#FF7BD3FF", "#FF8CFF98", "#FFB39DFF", "#FFFF9E5E", "#FF000000" };
