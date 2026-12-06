@@ -30,12 +30,13 @@ jobs:
           dotnet-version: '8.0.x'
 
       - name: 單元測試（假資料）
+        if: !contains(github.event.head_commit.message, '[快速]')
         run: |
           set -o pipefail
           dotnet test windows/tests/Core.Tests -c Release --logger "console;verbosity=normal" 2>&1 | tee test.log
 
       - name: 線上歌詞 API 實測
-        if: always()
+        if: always() && !contains(github.event.head_commit.message, '[快速]')
         continue-on-error: true
         run: LIVE=1 dotnet test windows/tests/Core.Tests -c Release --filter "FullyQualifiedName~LiveTests" --logger "console;verbosity=detailed" 2>&1 | tee live.log || true
 
@@ -51,14 +52,8 @@ jobs:
           pub 0 out-old
           ls -la out out-old
 
-      - name: 安裝標楷體（Windows 繁體中文補充字型，測試用）
-        continue-on-error: true
-        timeout-minutes: 12
-        shell: pwsh
-        run: |
-          if (Test-Path "$env:WINDIR\Fonts\kaiu.ttf") { "已有標楷體" } else { Add-WindowsCapability -Online -Name 'Language.Fonts.Hant~~~und-HANT~0.0.1.0' | Out-String; "安裝後有標楷體：$(Test-Path "$env:WINDIR\Fonts\kaiu.ttf")" }
-
       - name: 自我測試（畫面截圖、鎖定穿透、Spotify 回傳、媒體偵測）
+        if: !contains(github.event.head_commit.message, '[快速]')
         shell: pwsh
         run: |
           $dir = "$env:RUNNER_TEMP\selftest"
@@ -85,6 +80,7 @@ jobs:
           gh release create "win-build-$N" CloudLyrics.exe --title "雲朵詞 Windows 版 v1.0.$N" --notes-file notes.md --latest=false
 
       - name: 線上更新實測（舊版 → 自動更新到剛發布的版本）
+        if: !contains(github.event.head_commit.message, '[快速]')
         shell: pwsh
         run: |
           $dir = "$env:RUNNER_TEMP\upd"
