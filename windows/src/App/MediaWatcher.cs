@@ -49,7 +49,8 @@ public static class MediaWatcher
     {
         var m = mgr;
         if (m == null) return;
-        var sessions = m.GetSessions().ToList();
+        // 只看設定裡勾選的來源（Spotify / YouTube / 其他）
+        var sessions = m.GetSessions().Where(x => Allowed(x.SourceAppUserModelId)).ToList();
         SessionCount = sessions.Count;
         if (sessions.Count == 0) { if (NowPlaying.State.Track != null) NowPlaying.Report(PlayState.Empty, null); return; }
 
@@ -62,7 +63,6 @@ public static class MediaWatcher
         var pick = sessions.FirstOrDefault(s => s.SourceAppUserModelId == activeApp && IsPlaying(s))
                    ?? sessions.FirstOrDefault(IsPlaying)
                    ?? sessions.FirstOrDefault(s => s.SourceAppUserModelId == activeApp)
-                   ?? m.GetCurrentSession()
                    ?? sessions[0];
         activeApp = pick.SourceAppUserModelId;
 
@@ -91,6 +91,30 @@ public static class MediaWatcher
             state = prev with { Playing = playing, Rate = rate };
 
         NowPlaying.Report(state, new SessionTransport(pick));
+    }
+
+    public enum Kind { Spotify, YouTube, Other }
+
+    static readonly string[] Browsers = { "chrome", "msedge", "edge", "firefox", "brave", "opera", "vivaldi", "arc", "whale", "iexplore" };
+
+    /// <summary>判斷播放來源：Spotify、YouTube（瀏覽器 / YouTube Music）、其他。</summary>
+    public static Kind Classify(string appId)
+    {
+        var s = (appId ?? "").ToLowerInvariant();
+        if (s.Contains("spotify")) return Kind.Spotify;
+        if (s.Contains("youtube") || Browsers.Any(b => s.Contains(b))) return Kind.YouTube;
+        return Kind.Other;
+    }
+
+    public static bool Allowed(string appId)
+    {
+        var st = Settings.Current;
+        return Classify(appId) switch
+        {
+            Kind.Spotify => st.SourceSpotify,
+            Kind.YouTube => st.SourceYouTube,
+            _ => st.SourceOthers,
+        };
     }
 
     public static string AppName(string id)

@@ -64,6 +64,10 @@ public sealed class Settings
 
     // 其他
     public bool AutoUpdate { get; set; } = true;
+    // 要顯示哪些來源的歌詞
+    public bool SourceSpotify { get; set; } = true;
+    public bool SourceYouTube { get; set; } = true;     // 瀏覽器（YouTube）與 YouTube Music
+    public bool SourceOthers { get; set; } = true;      // KKBOX、Apple Music 等其他播放器
     public bool StartWithWindows { get; set; } = false;
     public string SpotifyClientId { get; set; } = "";
     public string SpotifyRefresh { get; set; } = "";

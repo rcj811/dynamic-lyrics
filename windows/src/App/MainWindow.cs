@@ -435,6 +435,15 @@ public sealed class MainWindow : Window
         p.Children.Add(ColorRow("翻譯顏色", s.TranslationColor, c => Settings.Update(x => x.TranslationColor = c)));
         p.Children.Add(Ui.B("浮動歌詞回到螢幕下方中央", () => CloudApp.ResetFloatPosition()));
 
+        p.Children.Add(Ui.Header("要顯示哪些來源的歌詞"));
+        var srcWarn = Ui.T(!s.SourceSpotify && !s.SourceYouTube && !s.SourceOthers ? "⚠ 三個都沒勾，不會顯示任何歌詞" : "", 13, new SolidColorBrush(Color.FromRgb(0xFF, 0xB7, 0x4D)));
+        void SrcChanged() { var c = Settings.Current; srcWarn.Text = !c.SourceSpotify && !c.SourceYouTube && !c.SourceOthers ? "⚠ 三個都沒勾，不會顯示任何歌詞" : ""; }
+        p.Children.Add(Ui.Check("Spotify", s.SourceSpotify, v => { Settings.Update(x => x.SourceSpotify = v); SrcChanged(); }));
+        p.Children.Add(Ui.Check("YouTube（瀏覽器播放、YouTube Music）", s.SourceYouTube, v => { Settings.Update(x => x.SourceYouTube = v); SrcChanged(); }));
+        p.Children.Add(Ui.Check("其他播放器（KKBOX、Apple Music 等）", s.SourceOthers, v => { Settings.Update(x => x.SourceOthers = v); SrcChanged(); }));
+        p.Children.Add(Ui.T("註：Windows 只知道聲音來自哪個程式，瀏覽器播放的聲音都算在 YouTube。", 12, Ui.Faint));
+        p.Children.Add(srcWarn);
+
         p.Children.Add(Ui.Header("歌詞"));
         p.Children.Add(Ui.Check("顯示中文翻譯（外文歌先用網易雲 / QQ 音樂的人工翻譯，沒有才用 Google 翻譯）", s.Translation, v => Settings.Update(x => x.Translation = v)));
         p.Children.Add(Ui.SliderRow("主視窗歌詞字體", 14, 40, s.MainFontSize, v => Settings.Update(x => x.MainFontSize = Math.Round(v))));

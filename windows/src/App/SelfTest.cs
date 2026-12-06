@@ -248,6 +248,17 @@ public static class SelfTest
         }
         catch (Exception e) { Ok(false, "Spotify 登入回傳測試失敗：" + e.Message); }
 
+        // 7b. 來源分類與勾選過濾
+        Ok(MediaWatcher.Classify("Spotify.exe") == MediaWatcher.Kind.Spotify
+           && MediaWatcher.Classify("chrome.exe") == MediaWatcher.Kind.YouTube
+           && MediaWatcher.Classify("MSEdge") == MediaWatcher.Kind.YouTube
+           && MediaWatcher.Classify("308046B0AF4A39CB") == MediaWatcher.Kind.Other, "播放來源分類（Spotify / 瀏覽器YouTube / 其他）");
+        Settings.Update(s => { s.SourceSpotify = true; s.SourceYouTube = false; s.SourceOthers = false; });
+        Ok(MediaWatcher.Allowed("Spotify.exe") && !MediaWatcher.Allowed("chrome.exe") && !MediaWatcher.Allowed("KKBOX.exe"), "只勾 Spotify：只接受 Spotify");
+        Settings.Update(s => { s.SourceSpotify = false; s.SourceYouTube = true; });
+        Ok(!MediaWatcher.Allowed("Spotify.exe") && MediaWatcher.Allowed("msedge.exe"), "只勾 YouTube：只接受瀏覽器 / YouTube");
+        Settings.Update(s => { s.SourceSpotify = true; s.SourceYouTube = true; s.SourceOthers = true; });
+
         // 8. 媒體偵測（CI 主機通常沒有播放中的音樂，只確認能啟動）
         await MediaWatcher.StartAsync();
         await Pump(1500);
