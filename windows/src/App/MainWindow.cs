@@ -419,7 +419,7 @@ public sealed class MainWindow : Window
         p.Children.Add(Ui.Check("工具列放在歌詞上方（不勾＝在下方）", s.ToolbarOnTop, v => Settings.Update(x => x.ToolbarOnTop = v)));
         p.Children.Add(Ui.Check("顯示中文翻譯", s.FloatTranslation, v => Settings.Update(x => x.FloatTranslation = v)));
         p.Children.Add(Ui.Check("暫停播放時自動隱藏", s.HideWhenPaused, v => Settings.Update(x => x.HideWhenPaused = v)));
-        p.Children.Add(Ui.Check("文字陰影（任何背景都看得清楚）", s.Shadow, v => Settings.Update(x => x.Shadow = v)));
+        p.Children.Add(Ui.Check("文字陰影（沒開文字邊框時才有作用）", s.Shadow, v => Settings.Update(x => x.Shadow = v)));
 
         p.Children.Add(FontRow("英文字體", FontManager.EnglishChoices(), s.EnglishFont, f => Settings.Update(x => x.EnglishFont = f)));
         p.Children.Add(FontRow("中文字體", FontManager.ChineseChoices(), s.ChineseFont, f => Settings.Update(x => x.ChineseFont = f)));
@@ -429,7 +429,11 @@ public sealed class MainWindow : Window
         p.Children.Add(preview);
         p.Children.Add(Ui.SliderRow("字體大小", 14, 96, s.FontSize, v => Settings.Update(x => x.FontSize = Math.Round(v))));
         p.Children.Add(Ui.SliderRow("寬度", 300, Math.Max(800, SystemParameters.VirtualScreenWidth), s.FloatWidth, v => Settings.Update(x => x.FloatWidth = Math.Round(v))));
-        p.Children.Add(Ui.SliderRow("背景不透明度", 0, 1, s.BackgroundOpacity, v => Settings.Update(x => x.BackgroundOpacity = Math.Round(v, 2)), "0.00"));
+        p.Children.Add(Ui.SliderRow("背景濃度（%）", 0, 100, Math.Round(s.BackgroundOpacity * 100), v => Settings.Update(x => x.BackgroundOpacity = Math.Round(v) / 100.0)));
+        p.Children.Add(ColorRow("背景顏色", s.PanelColor, c => Settings.Update(x => x.PanelColor = c), PanelPresets));
+        p.Children.Add(Ui.Check("文字邊框", s.Outline, v => Settings.Update(x => x.Outline = v)));
+        p.Children.Add(ColorRow("邊框顏色", s.OutlineColor, c => Settings.Update(x => x.OutlineColor = c), OutlinePresets));
+        p.Children.Add(Ui.SliderRow("邊框粗細（px）", 1, 8, s.OutlineWidth, v => Settings.Update(x => x.OutlineWidth = Math.Round(v * 2) / 2), "0.0"));
         p.Children.Add(ColorRow("文字顏色", s.BaseColor, c => Settings.Update(x => x.BaseColor = c)));
         p.Children.Add(ColorRow("唱到的顏色", s.HighlightColor, c => Settings.Update(x => x.HighlightColor = c)));
         p.Children.Add(ColorRow("翻譯顏色", s.TranslationColor, c => Settings.Update(x => x.TranslationColor = c)));
@@ -528,13 +532,16 @@ public sealed class MainWindow : Window
 
     static readonly string[] Presets = { "#FFFFFFFF", "#FFFFD54F", "#FFFF7EA6", "#FF7BD3FF", "#FF8CFF98", "#FFB39DFF", "#FFFF9E5E", "#FF000000" };
 
-    FrameworkElement ColorRow(string label, string current, Action<string> set)
+    static readonly string[] OutlinePresets = { "#FF000000", "#FFFFFFFF", "#FF5B3DF5", "#FF1A73E8", "#FFE91E63", "#FF2E7D32", "#FFFF9800" };
+    static readonly string[] PanelPresets = { "#FF100E18", "#FF0B2545", "#FF3B1F2B", "#FF5B3DF5", "#FFFFFFFF" };
+
+    FrameworkElement ColorRow(string label, string current, Action<string> set, string[]? presets = null)
     {
         var row = Ui.Row(Ui.T(label + "：", 14, wrap: false));
         row.Margin = new Thickness(0, 4, 0, 4);
         var box = Ui.Box(current);
         box.Width = 110;
-        foreach (var c in Presets)
+        foreach (var c in presets ?? Presets)
         {
             var sw = new Border
             {

@@ -49,8 +49,13 @@ public sealed class Settings
     public string BaseColor { get; set; } = "#FFFFFFFF";
     public string HighlightColor { get; set; } = "#FFFFD54F";
     public string TranslationColor { get; set; } = "#E6FFFFFF";
-    public bool Shadow { get; set; } = true;
-    public double BackgroundOpacity { get; set; } = 0.0;   // 0 = 完全透明（只在滑鼠移上時顯示底色）
+    public bool Shadow { get; set; } = true;               // 沒開文字邊框時才使用
+    public bool Outline { get; set; } = true;              // 文字邊框
+    public string OutlineColor { get; set; } = "#FF000000";
+    public double OutlineWidth { get; set; } = 3;
+    public string PanelColor { get; set; } = "#FF100E18";  // 半透明背景的顏色
+    public int SettingsVersion { get; set; } = 0;
+    public double BackgroundOpacity { get; set; } = 0.45;  // 半透明背景濃度 0~1
     public double FloatWidth { get; set; } = 900;
     public double FloatLeft { get; set; } = double.NaN;
     public double FloatTop { get; set; } = double.NaN;
@@ -85,6 +90,12 @@ public sealed class Settings
         catch { Current = new(); }
         if (string.IsNullOrWhiteSpace(Current.ChineseFont)) Current.ChineseFont = string.IsNullOrWhiteSpace(Current.FontFamily) ? "Microsoft JhengHei UI" : Current.FontFamily;
         if (string.IsNullOrWhiteSpace(Current.EnglishFont)) Current.EnglishFont = "Calibri";
+        // v2：預設改成半透明背景（舊設定若還是完全透明就改成 45%）
+        if (Current.SettingsVersion < 2)
+        {
+            if (Current.BackgroundOpacity <= 0.001) Current.BackgroundOpacity = 0.45;
+            Current.SettingsVersion = 2;
+        }
     }
 
     public static void Save(bool notify = true)

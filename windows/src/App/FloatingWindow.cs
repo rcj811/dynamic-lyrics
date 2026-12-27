@@ -16,9 +16,12 @@ namespace CloudLyrics.App;
 /// </summary>
 public sealed class FloatingWindow : Window
 {
-    readonly TextBlock baseText = new();
-    readonly TextBlock hiText = new();
-    readonly TextBlock transText = new();
+    readonly OutlinedText baseText = new() { FontWeight = FontWeights.Bold };
+    readonly OutlinedText hiText = new() { FontWeight = FontWeights.Bold };
+    readonly OutlinedText transText = new() { FontWeight = FontWeights.SemiBold, Wrap = true };
+    readonly Slider densitySlider = new() { Minimum = 0, Maximum = 100, Width = 110, VerticalAlignment = VerticalAlignment.Center, Focusable = false, IsMoveToPointEnabled = true, Margin = new Thickness(4, 0, 6, 0) };
+    readonly TextBlock densityText = new() { Foreground = Brushes.White, FontSize = 12, VerticalAlignment = VerticalAlignment.Center, Width = 34 };
+    bool syncingSlider;
     readonly Grid karaoke = new();
     readonly Viewbox lineBox = new() { StretchDirection = StretchDirection.DownOnly, Stretch = Stretch.Uniform };
     readonly Border panel = new();
@@ -44,20 +47,13 @@ public sealed class FloatingWindow : Window
         ResizeMode = ResizeMode.NoResize;
         SizeToContent = SizeToContent.Height;
 
-        foreach (var t in new[] { baseText, hiText })
-        {
-            t.TextWrapping = TextWrapping.NoWrap;
-            t.HorizontalAlignment = HorizontalAlignment.Center;
-            t.FontWeight = FontWeights.Bold;
-        }
+        foreach (var t in new[] { baseText, hiText }) t.HorizontalAlignment = HorizontalAlignment.Center;
         hiText.Clip = clip;
         karaoke.Children.Add(baseText);
         karaoke.Children.Add(hiText);
         lineBox.Child = karaoke;
 
-        transText.HorizontalAlignment = HorizontalAlignment.Center;
-        transText.TextAlignment = TextAlignment.Center;
-        transText.TextWrapping = TextWrapping.Wrap;
+        transText.HorizontalAlignment = HorizontalAlignment.Stretch;
         transText.Margin = new Thickness(0, 2, 0, 0);
 
         playBtn = ToolButton("⏯", "播放 / 暫停", () => NowPlaying.Transport?.PlayPause());
@@ -70,6 +66,17 @@ public sealed class FloatingWindow : Window
         toolbar.Children.Add(ToolButton("⟷+", "變寬", () => Settings.Update(s => s.FloatWidth = Math.Min(SystemParameters.VirtualScreenWidth, s.FloatWidth + 100))));
         toolbar.Children.Add(ToolButton("譯", "顯示 / 隱藏翻譯", () => Settings.Update(s => s.FloatTranslation = !s.FloatTranslation)));
         toolbar.Children.Add(ToolButton("⇅", "工具列和歌詞上下互換", () => Settings.Update(s => s.ToolbarOnTop = !s.ToolbarOnTop)));
+        // 背景濃度：直接在工具列拖拉調整
+        toolbar.Children.Add(new TextBlock { Text = "濃度", Foreground = Brushes.White, FontSize = 13, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(8, 0, 0, 0) });
+        densitySlider.ToolTip = "背景濃度（拖拉調整）";
+        densitySlider.ValueChanged += (_, e) =>
+        {
+            densityText.Text = $"{Math.Round(e.NewValue)}%";
+            if (syncingSlider) return;
+            Settings.Update(s => s.BackgroundOpacity = Math.Round(e.NewValue) / 100.0);
+        };
+        toolbar.Children.Add(densitySlider);
+        toolbar.Children.Add(densityText);
         toolbar.Children.Add(ToolButton("🔒", "鎖定（滑鼠穿透，Ctrl+Alt+L 解鎖）", () => Settings.Update(s => s.FloatLocked = true)));
         toolbar.Children.Add(ToolButton("⚙", "設定", () => CloudApp.ShowMain(2)));
         toolbar.Children.Add(ToolButton("✕", "關閉浮動歌詞", () => Settings.Update(s => s.FloatEnabled = false)));
@@ -84,7 +91,7 @@ public sealed class FloatingWindow : Window
         MouseLeave += (_, _) => { hovering = false; UpdateChrome(); };
         MouseLeftButtonDown += (_, e) =>
         {
-            if (locked || e.OriginalSource is Button) return;
+            if (locked || IsInsideControl(e.OriginalSource as DependencyObject)) return;
             try { DragMove(); } catch { }
             Settings.Update(s => { s.FloatLeft = Left; s.FloatTop = Top; }, notify: false);
         };
@@ -138,12 +145,23 @@ public sealed class FloatingWindow : Window
         var s = Settings.Current;
         var family = FontManager.Build(s.EnglishFont, s.ChineseFont);
         foreach (var t in new[] { baseText, hiText }) { t.FontFamily = family; t.FontSize = s.FontSize; }
-        baseText.Foreground = BrushOf(s.BaseColor, "#FFFFFFFF");
-        hiText.Foreground = BrushOf(s.HighlightColor, "#FFFFD54F");
+        baseText.Fill = BrushOf(s.BaseColor, "#FFFFFFFF");
+        hiText.Fill = BrushOf(s.HighlightColor, "#FFFFD54F");
         transText.FontFamily = family;
         transText.FontSize = Math.Max(12, s.FontSize * 0.6);
-        transText.Foreground = BrushOf(s.TranslationColor, "#E6FFFFFF");
-        Effect? fx = s.Shadow ? new DropShadowEffect { BlurRadius = 6, ShadowDepth = 0, Color = Colors.Black, Opacity = 0.95 } : null;
+        transText.Fill = BrushOf(s.TranslationColor, "#E6FFFFFF");
+        // 文字邊框：翻譯那行細一點（約 0.7 倍）
+        var outline = BrushOf(s.OutlineColor, "#FF000000");
+        var ow = s.Outline ? Math.Clamp(s.OutlineWidth, 0, 12) : 0;
+        foreach (var t in new[] { baseText, hiText }) { t.Stroke = outline; t.StrokeWidth = ow; }
+        transText.Stroke = outline;
+        transText.StrokeWidth = Math.Round(ow * 0.7, 1);
+        // 有邊框就不需要陰影
+        Effect? fx = s.Shadow && !s.Outline ? new DropShadowEffect { BlurRadius = 6, ShadowDepth = 0, Color = Colors.Black, Opacity = 0.95 } : null;
+        syncingSlider = true;
+        densitySlider.Value = Math.Round(Math.Clamp(s.BackgroundOpacity, 0, 1) * 100);
+        densityText.Text = $"{densitySlider.Value:0}%";
+        syncingSlider = false;
         lineBox.Effect = fx;
         transText.Effect = fx;
         Width = s.FloatWidth;
@@ -193,13 +211,28 @@ public sealed class FloatingWindow : Window
     /// <summary>自我測試用：不用滑鼠也顯示工具列。</summary>
     public void ForceChrome(bool on) { forceChrome = on; UpdateChrome(); }
 
+    /// <summary>點在按鈕或滑桿上時不要拖動視窗。</summary>
+    static bool IsInsideControl(DependencyObject? d)
+    {
+        while (d != null)
+        {
+            if (d is Button || d is Slider || d is System.Windows.Controls.Primitives.Thumb) return true;
+            d = d is Visual || d is System.Windows.Media.Media3D.Visual3D ? VisualTreeHelper.GetParent(d) : LogicalTreeHelper.GetParent(d);
+        }
+        return false;
+    }
+
     void UpdateChrome()
     {
         var s = Settings.Current;
         var showChrome = (hovering || forceChrome) && !locked;
         toolbar.Visibility = showChrome ? Visibility.Visible : Visibility.Hidden;
-        byte alpha = (byte)Math.Round(255 * Math.Clamp(showChrome ? Math.Max(0.45, s.BackgroundOpacity) : s.BackgroundOpacity, 0, 1));
-        panel.Background = new SolidColorBrush(Color.FromArgb(alpha, 0x10, 0x0E, 0x18));
+        // 背景濃度完全照設定；只有在幾乎全透明時，滑鼠移上去才稍微加深好看清工具列
+        var op = Math.Clamp(s.BackgroundOpacity, 0, 1);
+        if (showChrome && op < 0.25) op = 0.25;
+        Color c;
+        try { c = (Color)ColorConverter.ConvertFromString(s.PanelColor); } catch { c = Color.FromRgb(0x10, 0x0E, 0x18); }
+        panel.Background = new SolidColorBrush(Color.FromArgb((byte)Math.Round(255 * op), c.R, c.G, c.B));
     }
 
     // ---------------- 鎖定（滑鼠穿透） ----------------
